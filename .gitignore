@@ -1,0 +1,29 @@
+# Gradle
+.gradle/
+build/
+out/
+!gradle/wrapper/gradle-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+
+# 运行目录与日志
+run/
+logs/
+crash-reports/
+*.log
+
+# 本地第三方依赖 jar（不随仓库分发，构建前自行放入 libs/）
+libs/*.jar
+
+# 系统
+Thumbs.db
+.DS_Store
+desktop.ini
