@@ -545,7 +545,7 @@
       "HeatPerShoot": 0.5,
       "Spread": 0.5,
       "CrosshairColor": "0xFFC700",
-      "Name": "weapon.triad.kornet",
+      "Name": "weapon.xvp.kornet",
       "AmmoType": "superbwarfare:medium_anti_ground_missile",
       "Projectile": "superbwarfare:wire_guide_missile",
       "ProjectileLife": 400,

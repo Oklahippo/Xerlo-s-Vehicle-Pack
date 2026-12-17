@@ -1,4 +1,4 @@
-# Xerlo's Vehicle Pack · XVP · 得罗载具包 0.4.2
+# Xerlo's Vehicle Pack · XVP · 得罗载具包 0.5.0
 
 Minecraft 1.21.1 · NeoForge · Superb Warfare 0.8.9.2
 

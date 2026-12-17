@@ -14,16 +14,19 @@ out/
 .classpath
 .project
 
-# 运行目录与日志
+# Runtime files and logs
 run/
 logs/
 crash-reports/
 *.log
 
-# 本地第三方依赖 jar（不随仓库分发，构建前自行放入 libs/）
+# Local compile dependencies
 libs/*.jar
 
-# 系统
+# Operating system files
 Thumbs.db
 .DS_Store
 desktop.ini
+
+# Release artifacts belong on GitHub Releases.
+dist/

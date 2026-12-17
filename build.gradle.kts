@@ -5,7 +5,7 @@ plugins {
 }
 
 version = "${project.property("mod_version")}-mc${project.property("minecraft_version")}"
-group = "tech.vvp"
+group = "tech.xvp"
 
 base {
     archivesName.set("XVP-sbw0.8.9.2")
@@ -70,7 +70,7 @@ neoForge {
             systemProperty("forge.logging.markers", "REGISTRIES")
             logLevel = org.slf4j.event.Level.DEBUG
 
-            // 热重载：需用 JetBrains Runtime (JBR) 作为运行游戏用的 JDK
+            // Enable enhanced class redefinition on compatible JetBrains runtimes.
             jvmArguments.addAll(
                 "-XX:+IgnoreUnrecognizedVMOptions",
                 "-XX:+AllowEnhancedClassRedefinition"
@@ -86,11 +86,13 @@ neoForge {
 }
 
 dependencies {
-    // ==== Superb Warfare 本体（本地 jar）====
+    // SBW provides the nested model and animation libraries at runtime.
     compileOnly(files("libs/superbwarfare-0.8.9.2.jar"))
     runtimeOnly(files("libs/superbwarfare-0.8.9.2.jar"))
 
-    // ==== 前置 ====
+    compileOnly(files("libs/sbm.jar", "libs/mae.jar"))
+
+    // Keep the development runtime aligned with the tested modpack.
     compileOnly("software.bernie.geckolib:geckolib-neoforge-1.21.1:4.7.5")
     runtimeOnly("software.bernie.geckolib:geckolib-neoforge-1.21.1:4.7.5")
 
@@ -116,6 +118,7 @@ tasks.named<ProcessResources>("processResources") {
         "mod_name" to project.property("mod_name"),
         "mod_license" to project.property("mod_license"),
         "mod_version" to project.property("mod_version"),
+        "mod_authors" to project.property("mod_authors"),
         "mod_description" to project.property("mod_description")
     )
     inputs.properties(props)
@@ -123,5 +126,3 @@ tasks.named<ProcessResources>("processResources") {
         expand(props)
     }
 }
-
-dependencies { compileOnly(files("libs/sbm.jar","libs/mae.jar")) }

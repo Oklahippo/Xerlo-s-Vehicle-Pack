@@ -12,9 +12,9 @@ XVP adds two infantry fighting vehicles and an assault transport helicopter to S
 
 ## 安装 / Installation
 
-**必须使用 SBW 0.8.9.2。** 本版仅支持 Minecraft 1.21.1 NeoForge。使用 Java 21，先安装 [Superb Warfare](https://github.com/Mercurows/SuperbWarfare) 和它的前置，再把 Release 中的 XVP JAR 放到 `mods`。联机时服务端和客户端安装同一版本。从 Triad Vehicles 升级请先移走旧 JAR，原有的 `triad` 载具 ID 保持不变。
+**必须使用 SBW 0.8.9.2。** 本版仅支持 Minecraft 1.21.1 NeoForge。使用 Java 21，先安装 [Superb Warfare](https://github.com/Mercurows/SuperbWarfare) 和它的前置，再把 Release 中的 XVP JAR 放到 `mods`。联机时服务端和客户端安装同一版本。**0.5.0 起使用新 ID `xvp`。** 移除旧 JAR 并备份世界。旧载具和载具箱不会自动迁移，请在新世界测试或重新生成载具。
 
-**SBW 0.8.9.2 is required.** This build targets Minecraft 1.21.1 on NeoForge only. Use Java 21, install [Superb Warfare](https://github.com/Mercurows/SuperbWarfare) and its dependencies, then place the XVP JAR from Releases in `mods`. Install the same version on the server and clients. Remove the old Triad Vehicles JAR when updating. Existing `triad` vehicle IDs are unchanged.
+**SBW 0.8.9.2 is required.** This build targets Minecraft 1.21.1 on NeoForge only. Use Java 21, install [Superb Warfare](https://github.com/Mercurows/SuperbWarfare) and its dependencies, then place the XVP JAR from Releases in `mods`. Install the same version on the server and clients. **Version 0.5.0 switches to the `xvp` namespace.** Remove the old JAR and back up your world. Old vehicles and containers do not migrate automatically. Use a fresh world or spawn replacements.
 
 ## 三辆载具 / The lineup
 
@@ -61,9 +61,9 @@ Park within range of a regular or creative charging station to open the doors, e
 Find the vehicle containers in the SBW creative tab or use the vehicle assembly table. Alternatively, summon a vehicle in an open area and supply energy and ammunition.
 
 ```mcfunction
-/summon triad:kurganets_25 ~ ~1 ~
-/summon triad:borsuk ~ ~1 ~
-/summon triad:mi_35m ~ ~1 ~
+/summon xvp:kurganets_25 ~ ~1 ~
+/summon xvp:borsuk ~ ~1 ~
+/summon xvp:mi_35m ~ ~1 ~
 ```
 
 ## 计划 / Roadmap
@@ -71,6 +71,8 @@ Find the vehicle containers in the SBW creative tab or use the vehicle assembly 
 我计划制作更多载具，推出 Minecraft 1.20.1 Forge 版，并适配 SBW 0.8.10。以上均为后续计划。
 
 I plan to build more vehicles, release a Minecraft 1.20.1 Forge edition, and add support for SBW 0.8.10. These targets are planned for future releases.
+
+[参与开发与版本分支 / Contributing and branches](CONTRIBUTING.md) · [开发交接 / Developer notes](docs/DEVELOPMENT.md) · [变更记录 / Changelog](CHANGELOG.md)
 
 ## 构建与许可 / Build and licensing
 

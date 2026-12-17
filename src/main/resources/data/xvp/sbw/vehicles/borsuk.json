@@ -382,7 +382,7 @@
       "ProjectileLife": 40,
       "Crosshair": "@VehicleCommonGunDynamic",
       "CrosshairColor": "0xFFC700",
-      "Name": "weapon.triad.mk44",
+      "Name": "weapon.xvp.mk44",
       "Projectile": "superbwarfare:small_cannon_shell",
       "SoundInfo": {
         "Fire1P": "superbwarfare:bmp_2_cannon_fire_1p",
@@ -403,7 +403,7 @@
             "Damage": 12,
             "ExplosionDamage": 14,
             "ExplosionRadius": 5,
-            "Name": "weapon.triad.mk44he"
+            "Name": "weapon.xvp.mk44he"
           }
         },
         {
@@ -420,7 +420,7 @@
             "ExplosionDamage": 0,
             "ExplosionRadius": 0,
             "Projectile": "superbwarfare:projectile",
-            "Name": "weapon.triad.mk44gs"
+            "Name": "weapon.xvp.mk44gs"
           }
         }
       ],
@@ -487,7 +487,7 @@
       "HeatPerShoot": 0.5,
       "Spread": 0.5,
       "CrosshairColor": "0x66FF00",
-      "Name": "weapon.triad.spike",
+      "Name": "weapon.xvp.spike",
       "AmmoType": "superbwarfare:medium_anti_ground_missile",
       "Projectile": "superbwarfare:wire_guide_missile",
       "ProjectileLife": 400,

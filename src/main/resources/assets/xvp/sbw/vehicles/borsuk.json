@@ -1,0 +1,8 @@
+{
+  "Models": [
+    {
+      "Model": "xvp:models/bedrock/vehicle/borsuk.geo.json",
+      "Texture": "xvp:textures/bedrock/vehicle/borsuk.png"
+    }
+  ]
+}

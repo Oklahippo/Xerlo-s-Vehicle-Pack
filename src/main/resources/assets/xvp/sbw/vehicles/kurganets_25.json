@@ -1,0 +1,8 @@
+{
+  "Models": [
+    {
+      "Model": "xvp:models/bedrock/vehicle/kurganets_25.geo.json",
+      "Texture": "xvp:textures/bedrock/vehicle/kurganets_25.png"
+    }
+  ]
+}

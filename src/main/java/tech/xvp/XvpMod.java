@@ -1,0 +1,55 @@
+// SPDX-License-Identifier: GPL-3.0-only
+package tech.xvp;
+
+import com.atsuishio.superbwarfare.api.event.RegisterContainersEvent;
+import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/** Registers the vehicle types and their SBW creative inventory containers. */
+@Mod(XvpMod.ID)
+public final class XvpMod {
+    public static final String ID = "xvp";
+    private static final DeferredRegister<EntityType<?>> TYPES =
+            DeferredRegister.create(Registries.ENTITY_TYPE, ID);
+
+    static final DeferredHolder<EntityType<?>, EntityType<VehicleEntity>> KURGANETS =
+            vehicle("kurganets_25", 3.9f, 2.1f);
+    static final DeferredHolder<EntityType<?>, EntityType<VehicleEntity>> BORSUK =
+            vehicle("borsuk", 3.4f, 2.13f);
+    static final DeferredHolder<EntityType<?>, EntityType<VehicleEntity>> MI_35M =
+            vehicle("mi_35m", 3.3f, 3.8f);
+
+    public XvpMod(IEventBus bus) {
+        TYPES.register(bus);
+        bus.addListener(XvpMod::setup);
+    }
+
+    /** The registry path must match the filename of both SBW vehicle definitions. */
+    private static DeferredHolder<EntityType<?>, EntityType<VehicleEntity>> vehicle(
+            String path, float width, float height) {
+        return TYPES.register(path, () -> EntityType.Builder
+                .<VehicleEntity>of(XvpVehicle::new, MobCategory.MISC)
+                .sized(width, height)
+                .setTrackingRange(512)
+                .setUpdateInterval(1)
+                .fireImmune()
+                .build(ID + ":" + path));
+    }
+
+    private static void setup(FMLCommonSetupEvent event) {
+        // SBW resolves the holders when adding containers, after registry binding.
+        event.enqueueWork(() -> {
+            RegisterContainersEvent containers = new RegisterContainersEvent();
+            containers.add(KURGANETS);
+            containers.add(BORSUK);
+            containers.add(MI_35M);
+        });
+    }
+}

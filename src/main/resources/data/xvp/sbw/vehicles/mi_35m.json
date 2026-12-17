@@ -456,7 +456,7 @@
       "RecoilForce": 0.62,
       "Spread": 0.25,
       "ProjectileLife": 40,
-      "Name": "weapon.triad.gsh23",
+      "Name": "weapon.xvp.gsh23",
       "SoundInfo": {
         "Fire1P": "superbwarfare:mi_28_cannon_fire_1p",
         "Fire3P": "superbwarfare:bmp_2_cannon_fire_3p",
@@ -478,7 +478,7 @@
             "Damage": 15,
             "ExplosionDamage": 18,
             "ExplosionRadius": 5,
-            "Name": "weapon.triad.gsh23he"
+            "Name": "weapon.xvp.gsh23he"
           }
         }
       ],
