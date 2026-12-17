@@ -1,0 +1,8 @@
+{
+  "Models": [
+    {
+      "Model": "triad:models/bedrock/vehicle/kurganets_25.geo.json",
+      "Texture": "triad:textures/bedrock/vehicle/kurganets_25.png"
+    }
+  ]
+}
