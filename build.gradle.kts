@@ -8,7 +8,7 @@ version = "${project.property("mod_version")}-mc${project.property("minecraft_ve
 group = "tech.vvp"
 
 base {
-    archivesName.set(project.property("mod_id") as String)
+    archivesName.set("XVP-sbw0.8.9.2")
 }
 
 java {
@@ -59,8 +59,6 @@ neoForge {
     runs {
         create("client") {
             client()
-            programArgument("--quickPlaySingleplayer")
-            programArgument("Probe42")
         }
 
         create("server") {

@@ -6,6 +6,7 @@ license = "${mod_license}"
 modId = "${mod_id}"
 version = "${mod_version}"
 displayName = "${mod_name}"
+authors = "Xerlo"
 description = '''${mod_description}'''
 
 [[dependencies.triad]]
@@ -25,7 +26,7 @@ side = "BOTH"
 [[dependencies.triad]]
 modId = "superbwarfare"
 type = "required"
-versionRange = "[0.8.9,0.9)"
+versionRange = "[0.8.9.2]"
 ordering = "AFTER"
 side = "BOTH"
 

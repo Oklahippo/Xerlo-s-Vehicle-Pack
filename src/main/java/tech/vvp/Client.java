@@ -46,17 +46,16 @@ public final class Client {
     var mc=Minecraft.getInstance();
     boolean outside=mc.player==null || mc.player.getVehicle()!=v || !mc.options.getCameraType().isFirstPerson();
     for(String key:new String[]{"glass_front","glass_rear","nose_hatch","pilot_hatch"})show(model,"pane_"+key,outside);
-    rotate(model,"door_upper_port",0,0,-103*a);
-    rotate(model,"door_lower_port",0,0,125*a);
-    rotate(model,"door_upper_starboard",0,0,103*a);
-    rotate(model,"door_lower_starboard",0,0,-125*a);
-    rotate(model,"nose_hatch",0,0,66*a);
-    rotate(model,"pilot_hatch",0,-65*a,0);
+    rotate(model,"door_upper_port",0,0,103*a);
+    rotate(model,"door_lower_port",0,0,-125*a);
+    rotate(model,"door_upper_starboard",0,0,-103*a);
+    rotate(model,"door_lower_starboard",0,0,125*a);
+    rotate(model,"nose_hatch",0,0,-66*a);
+    rotate(model,"pilot_hatch",0,65*a,0);
    }else if(k){
     rotate(model,"rear_ramp",110*a,0,0);
     rotate(model,"driver_hatch",0,0,88*a);
     rotate(model,"commander_hatch",0,0,-88*a);
-    rotate(model,"roof_hatch",86*a,0,0);
    }else{
     rotate(model,"ramp",123*a,0,0);
     rotate(model,"driver_lid",95*a,0,0);

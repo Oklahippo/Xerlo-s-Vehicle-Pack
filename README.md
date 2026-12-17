@@ -1,92 +1,89 @@
-# Triad Vehicles
+# Xerlo's Vehicle Pack · XVP · 得罗载具包
 
-Minecraft 1.21.1 / NeoForge 的载具附属模组，为 **Superb Warfare** 增加三台地面与空中载具：**Mi-35M**、**Kurganets-25**、**Borsuk**。
+**Minecraft 1.21.1 · NeoForge · [Superb Warfare 0.8.9.2](https://github.com/Mercurows/SuperbWarfare)**
 
-模组 id `triad`，许可证 GPL-3.0。
+[下载模组 / Download](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/releases/latest) · [SBW](https://github.com/Mercurows/SuperbWarfare/releases) · [反馈 / Issues](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/issues)
 
-## 载具
+![米-35M 与库尔干人-25 / Mi-35M and Kurganets-25](docs/images/flightline.png)
 
-| 载具 | 座位 | 生命值 | 武器 |
-| --- | --- | --- | --- |
-| Kurganets-25 V9 库尔干人-25 | 3 + 8，首座驾驶兼控炮 | 365 | 30mm 机炮、同轴机枪、4 发反坦克导弹 |
-| Borsuk V7 獾式 | 3 + 6，首座驾驶兼控炮 | 350 | Mk44、同轴机枪、2 发反坦克导弹 |
-| Mi-35M V8 米-35M | 2 + 8，后座驾驶、前座炮手 | 365 | 驾驶员 40 发火箭弹，武器官 GSh-23L，两席共用 8 发导弹 |
+XVP 给 Superb Warfare 带来两辆步兵战车和一架武装运输直升机。你可以从炮长镜观察地面目标，换到载员舱看看车内设备，或和朋友分坐米-35M 的前后座，共用八枚导弹。
 
-库尔干人车体按 7.2 格标定，其余两辆保持原比例。履带每侧 100 节，由 Superb Warfare 的左右履带相位驱动。
+XVP adds two infantry fighting vehicles and an assault transport helicopter to Superb Warfare. Look through the gunner’s sight, switch to a seat in the troop compartment, or fly the Mi-35M with a friend and share eight missiles between the two cockpits.
 
-## 主要特性
+## 安装 / Installation
 
-- 模型为 Blockbench 生成的 Bedrock 几何（`geo.json`）+ 像素贴图，硬表面低模风格。
-- 舱门、尾跳板、炮塔与高低机具备动画；普通与创造充电站范围内停车自动开门，离开或损毁时关闭。
-- 挂载随装填数显示，打空后保留挂架或火箭巢；两席共用弹仓，可见弹数同步。
-- 首座兼管驾驶与武器，机炮与同轴机枪使用按初速、重力、地形估算的动态落点准星。
-- 全部座位隐藏乘员模型并禁用持物操作，避免穿模。
+**必须使用 SBW 0.8.9.2。** 本版仅支持 Minecraft 1.21.1 NeoForge。使用 Java 21，先安装 [Superb Warfare](https://github.com/Mercurows/SuperbWarfare) 和它的前置，再把 Release 中的 XVP JAR 放到 `mods`。联机时服务端和客户端安装同一版本。从 Triad Vehicles 升级请先移走旧 JAR，原有的 `triad` 载具 ID 保持不变。
 
-## 依赖
+**SBW 0.8.9.2 is required.** This build targets Minecraft 1.21.1 on NeoForge only. Use Java 21, install [Superb Warfare](https://github.com/Mercurows/SuperbWarfare) and its dependencies, then place the XVP JAR from Releases in `mods`. Install the same version on the server and clients. Remove the old Triad Vehicles JAR when updating. Existing `triad` vehicle IDs are unchanged.
 
-编译与运行需要下列前置（实测组合）：
+## 三辆载具 / The lineup
 
-| 依赖 | 版本 |
+| 库尔干人-25 / Kurganets-25 | 獾式 / Borsuk |
 | --- | --- |
-| Minecraft | 1.21.1 |
-| NeoForge | 21.1.228 |
-| Superb Warfare | 0.8.9.2 |
-| GeckoLib | 4.7.5 |
-| Kotlin for Forge | 5.10.0 |
-| Curios | 9.2.0 |
-| Java | 21 |
+| ![Kurganets-25](docs/images/kurganets.png) | ![Borsuk](docs/images/borsuk.png) |
+| 3 + 8 座，30 mm 机炮、同轴机枪、4 枚导弹。 | 3 + 6 座，Mk44 机炮、同轴机枪、2 枚导弹。 |
+| 3 crew + 8 troops, 30 mm cannon, coaxial machine gun and four missiles. | 3 crew + 6 troops, Mk44 cannon, coaxial machine gun and two missiles. |
 
-## 安装
+两辆车的首座兼管驾驶与武器，普通和放大瞄准共用炮长镜位置。换到另外两个车组座位可以看见舱内控制台。左右履带各由 100 节履带板独立驱动。
 
-1. 安装 NeoForge 21.1.228 与上述前置。
-2. 把 `triad-<version>-mc1.21.1.jar` 放进 `mods/`。
-3. 联机时客户端与服务端安装同一版本。
+The lead seat controls driving and weapons. Both normal and magnified views use the gunner’s sight. The other two crew seats face the interior consoles. Each track has 100 links and moves independently.
 
-现成构建见 [`dist/`](dist)。
+### 米-35M / Mi-35M
 
-## 使用
+![米-35M / Mi-35M](docs/images/mi35m.png)
 
-在 Superb Warfare 的创造栏找载具箱，或通过载具装配台生产；也可直接召唤：
+2 名机组、8 名载员。后座驾驶员操作 40 发火箭弹，前座武器官控制 GSh-23L 机炮。两人共用 8 枚导弹。下排先发射，空出的挂点会保留支架。
 
-```
+Two crew and eight troops. The rear pilot controls 40 rockets and the front weapons officer operates the GSh-23L cannon. Both seats share eight missiles. The lower row fires first, leaving the mounting rails in place.
+
+| 座舱 / Cockpit | 武器官导弹准星 / Missile sight |
+| --- | --- |
+| ![Canopy](docs/images/canopy.png) | ![Missile sight](docs/images/sight.png) |
+
+## 走进载员舱 / Inside the vehicles
+
+在普通或创造充电站范围内停稳，舱门便会自动打开。即使电量已满也能查看内构。开走时舱门自动收回。库尔干人放下跳板时，小尾门随跳板一起放下，后甲板舱盖保持关闭。
+
+Park within range of a regular or creative charging station to open the doors, even at full charge. They close as you drive away. The Kurganets lowers its ramp with the inset door shut and the rear roof hatch closed.
+
+| 库尔干人尾部 / Kurganets ramp | 獾式尾部 / Borsuk ramp |
+| --- | --- |
+| ![Kurganets ramp](docs/images/ramp-k.png) | ![Borsuk ramp](docs/images/ramp-b.png) |
+| 库尔干人内构 / Kurganets interior | 米-35M 侧门 / Mi-35M side doors |
+| ![Troop seats](docs/images/interior.png) | ![Side doors](docs/images/doors.png) |
+
+[库尔干人空架 / Kurganets racks](docs/images/empty-k.png) · [獾式空架 / Borsuk rack](docs/images/empty-b.png) · [米-35M 挂架 / Mi-35M rails](docs/images/rails.png)
+
+## 获取载具 / Getting started
+
+在 SBW 创造栏查找载具箱，或使用载具装配台。也可以在开阔地带使用以下命令，然后补充能源与弹药。
+
+Find the vehicle containers in the SBW creative tab or use the vehicle assembly table. Alternatively, summon a vehicle in an open area and supply energy and ammunition.
+
+```mcfunction
 /summon triad:kurganets_25 ~ ~1 ~
 /summon triad:borsuk ~ ~1 ~
 /summon triad:mi_35m ~ ~1 ~
 ```
 
-直接召唤的载具需要自行补充能源与弹药。机炮用 `small_shell_ap` / `small_shell_he`，步战车另可选 `small_shell_gs`；机枪用步枪弹，导弹用 `medium_anti_ground_missile`，火箭巢用 `small_rocket`。
+## 计划 / Roadmap
 
-## 从源码构建
+我计划制作更多载具，推出 Minecraft 1.20.1 Forge 版，并适配 SBW 0.8.10。以上均为后续计划。
 
-需要 JDK 21 与 Gradle Wrapper。
+I plan to build more vehicles, release a Minecraft 1.20.1 Forge edition, and add support for SBW 0.8.10. These targets are planned for future releases.
 
-第三方 jar 不随仓库分发，构建前请自行放入 `libs/`：
+## 构建与许可 / Build and licensing
 
-1. `libs/superbwarfare-0.8.9.2.jar` —— Superb Warfare 本体。
-2. 从其 `META-INF/jarjar` 中提取 `simplebedrockmodel-2.5.1.1-neoforge-mc1.21.1.jar`，存为 `libs/sbm.jar`。
-3. 再从 `sbm.jar` 的 `META-INF/jarjar` 中提取 `mae-1.1.4.jar`，存为 `libs/mae.jar`。
+使用 JDK 21。按下表准备本地编译依赖，再执行 `./gradlew build` 或 `gradlew.bat build`。后两项仅用于编译。
 
-后两个仅编译期需要。
+Use JDK 21. Prepare the local dependencies below and run `./gradlew build` or `gradlew.bat build`. The last two files are compile-only dependencies.
 
-```bash
-./gradlew build        # Windows: gradlew.bat build
-```
+| 路径 / Path | 来源 / Source |
+| --- | --- |
+| `libs/superbwarfare-0.8.9.2.jar` | SBW 0.8.9.2 for NeoForge 1.21.1 |
+| `libs/sbm.jar` | SBW JAR → `META-INF/jarjar/simplebedrockmodel-2.5.1.1-neoforge-mc1.21.1.jar` |
+| `libs/mae.jar` | sbm.jar → `META-INF/jarjar/mae-1.1.4.jar` |
 
-产物在 `build/libs/`。资源（模型、贴图、数据）已包含在 `src/main/resources`，无需 Blockbench 或额外的转换脚本。
-
-## 兼容与测试范围
-
-已在开发客户端与集成服务端验证：双向转炮、车组换座、充电站开合、武器官放大、两席共用导弹与可见弹数。
-
-**未覆盖**：独立服务器双人同时射击、旧存档升级、水上行驶、完整生存流程装配。
-
-## 版本记录
-
-详细变更见 [`src/main/resources/Triad.md`](src/main/resources/Triad.md)。
-
-## 许可与致谢
-
-- 附属代码：GPL-3.0，见 [`LICENSE`](LICENSE)。
-- 载具数据基于 Superb Warfare 0.8.9.2，其许可文本见 `src/main/resources/COPYING` 与 `COPYING.LESSER`。
-- 模型与贴图由本项目制作。
-- 构型参考：[Mi-35M](https://roe.ru/pdfs/pdf_4678.pdf)、[Kurganets-25](https://armoryatlas.org/en/vehicles/kurganets-25)、[Borsuk](https://www.gov.pl/web/ncbr/nowoczesne-rozwiazania-dla-obronnosci-i-bezpieczenstwa-za-nami-mspo-2025)。
+- XVP 代码 / XVP code — [GPL-3.0-only](LICENSE)
+- XVP 原创美术，包括模型、贴图、动画和截图中的原创内容 / Original XVP artwork, including models, textures, animations and original artwork in screenshots — [CC BY-NC 4.0](ART-LICENSE.md)
+- 载具数据基于 Superb Warfare 0.8.9.2，第三方内容保留原许可。 / Vehicle data is adapted from Superb Warfare 0.8.9.2. Third-party content retains its original licenses.
