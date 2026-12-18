@@ -1,5 +1,9 @@
 # 版本记录 / Changelog
 
+## 0.5.1 · 开发版 / Development
+
+獾式双联发射箱始终保留，米-35M 改用中央十字挂架。 / Borsuk retains its twin-cell launcher and Mi-35M uses central cruciform carriers. [实机对照 / Screenshots](art/README.md)
+
 ## [0.5.0](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/tree/release/0.5.0)
 
 **存档不兼容 / Breaking change.** 模组、资源和实体注册统一使用 `xvp`，Java 包为 `tech.xvp`。旧实体和载具箱不会自动转换。备份世界，移除旧 JAR，客户端与服务端一起更新。
