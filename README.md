@@ -2,7 +2,11 @@
 
 **Minecraft 1.21.1 · NeoForge · [Superb Warfare 0.8.9.2](https://github.com/Mercurows/SuperbWarfare)**
 
-[下载模组 / Download](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/releases/latest) · [SBW](https://github.com/Mercurows/SuperbWarfare/releases) · [反馈 / Issues](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/issues)
+[下载 0.4.2 / Download 0.4.2](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/releases/tag/v0.4.2) · [0.4.2 安装与指令 / 0.4.2 installation and commands](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/blob/v0.4.2/README.md#readme) · [SBW](https://github.com/Mercurows/SuperbWarfare/releases) · [反馈 / Issues](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/issues)
+
+**当前可下载版是 0.4.2（`triad:`）。下方安装与指令说明适用于 0.5.0（`xvp:`）。**
+
+**The current download is 0.4.2 (`triad:`). The installation steps and commands below are for 0.5.0 (`xvp:`).**
 
 ![米-35M 与库尔干人-25 / Mi-35M and Kurganets-25](docs/images/flightline.png)
 
