@@ -74,6 +74,8 @@ I plan to build more vehicles, release a Minecraft 1.20.1 Forge edition, and add
 
 [参与开发与版本分支 / Contributing and branches](CONTRIBUTING.md) · [开发交接 / Developer notes](docs/DEVELOPMENT.md) · [变更记录 / Changelog](CHANGELOG.md)
 
+[下载可编辑的 Blockbench 工程 / Editable Blockbench projects](art/README.md)
+
 ## 构建与许可 / Build and licensing
 
 使用 JDK 21。按下表准备本地编译依赖，再执行 `./gradlew build` 或 `gradlew.bat build`。后两项仅用于编译。
