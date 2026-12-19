@@ -8,5 +8,17 @@
   "weapon.xvp.spike": "Spike-LR",
   "weapon.xvp.gsh23he": "GSh-23L HE",
   "weapon.xvp.mk44he": "Mk44 HE",
-  "weapon.xvp.mk44gs": "Mk44 GS"
+  "weapon.xvp.mk44gs": "Mk44 GS",
+  "entity.xvp.rah_66": "RAH-66 科曼奇（开发中）",
+  "weapon.xvp.hellfire": "AGM-114 Hellfire %1$s",
+  "weapon.xvp.stinger": "AIM-92 Stinger %1$s",
+  "weapon.xvp.xm301": "XM301 20 mm %1$s",
+  "weapon.xvp.xm301he": "XM301 HE %1$s",
+  "entity.xvp.abd_100": "100式坦克支援车",
+  "weapon.xvp.ct40": "40毫米埋头穿甲弹",
+  "weapon.xvp.ct40he": "40毫米埋头榴弹",
+  "weapon.xvp.loitering_munition": "垂发巡飞弹",
+  "entity.xvp.loitering_munition": "垂发巡飞弹",
+  "weapon.xvp.heavy_drone": "重型反装甲无人机",
+  "entity.xvp.heavy_drone": "重型反装甲无人机"
 }

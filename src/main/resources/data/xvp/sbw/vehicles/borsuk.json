@@ -485,11 +485,11 @@
       "AvailableFireModes": "Semi",
       "DefaultZoom": 3,
       "HeatPerShoot": 0.5,
-      "Spread": 0.5,
+      "Spread": 0,
       "CrosshairColor": "0x66FF00",
       "Name": "weapon.xvp.spike",
       "AmmoType": "superbwarfare:medium_anti_ground_missile",
-      "Projectile": "superbwarfare:wire_guide_missile",
+      "Projectile": "superbwarfare:javelin_missile",
       "ProjectileLife": 400,
       "Magazine": 2,
       "EmptyReloadTime": 200,
@@ -515,7 +515,7 @@
           ]
         ],
         "Directions": [
-          "Turret"
+          "Barrel"
         ],
         "ViewDirection": "Barrel",
         "BoundUpWithAmmoAmount": true
@@ -526,10 +526,23 @@
         "Fire3P": "superbwarfare:bmp_2_missile_fire_3p",
         "VehicleReload3p": "superbwarfare:medium_missile_reload",
         "VehicleReloadSoundTime": 28,
-        "Change": "superbwarfare:into_missile"
+        "Change": "superbwarfare:into_missile",
+        "Locking": "superbwarfare:missile_locking",
+        "Locked": "superbwarfare:missile_locked"
       },
       "SoundRadius": 12,
-      "Icon": "superbwarfare:textures/overlay/vehicle/weapon/icons/missile_tow.png"
+      "Icon": "superbwarfare:textures/overlay/vehicle/weapon/icons/agm_65.png",
+      "SeekWeaponInfo": {
+        "SeekDirection": "Barrel",
+        "CanGuidedByRadar": false,
+        "SeekRange": 512,
+        "SeekAngle": 20,
+        "SeekTime": 10,
+        "MaxTargetHeight": 114514,
+        "MinTargetSize": 0.9,
+        "OnlyLockEntity": true
+      },
+      "CrosshairZooming": "@VehicleCommonSeekMissile"
     }
   },
   "EngineType": "Track",

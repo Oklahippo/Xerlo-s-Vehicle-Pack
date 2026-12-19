@@ -1,5 +1,15 @@
 # 版本记录 / Changelog
 
+## 0.6.0 · 发布 / Release
+
+新增六座 100 式坦克支援车，配备 40 mm 埋头弹机炮、7.62 mm 同轴机枪、六联垂发巡飞弹和两架重型无人机。四席共用制导武器，舱盖和升降平台随选弹、装填状态变化。獾式长钉改为锁定后射后不理，獾式与 100 式导弹可攻击空中载具。
+
+Added the six-seat Type 100 with a 40 mm cannon, 7.62 mm coax, six vertical-launch loitering munitions and two heavy drones. Four seats share the guided weapons. Selection and reloading operate the launch cover and drone lifts. Borsuk and Type 100 guided missiles can engage air vehicles and fire after locking.
+
+新增双座 RAH-66 科曼奇。两席共享反坦克和空空导弹，离地高度控制起落架、内置弹舱和机炮。暂未发布。
+
+Added the two-seat RAH-66 Comanche with shared missile magazines and automatic gear, bay and gun deployment. Unreleased.
+
 ## 0.5.1 · 开发版 / Development
 
 獾式双联发射箱始终保留，米-35M 改用中央十字挂架。 / Borsuk retains its twin-cell launcher and Mi-35M uses central cruciform carriers. [实机对照 / Screenshots](art/README.md)
