@@ -1,16 +1,21 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package tech.xvp;
 
+import com.atsuishio.superbwarfare.data.vehicle.subdata.EngineType;
+import com.atsuishio.superbwarfare.data.vehicle.subdata.VehicleType;
+import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
+import com.atsuishio.superbwarfare.tools.SeekTool;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 
 /** The four operators share two physical magazines and one launch cover. */
-final class Abd100 extends XvpVehicle {
+final class Zbd100 extends XvpVehicle {
     private static final EntityDataAccessor<Byte> LID = counter();
     private static final EntityDataAccessor<Byte> LEFT = counter();
     private static final EntityDataAccessor<Byte> RIGHT = counter();
@@ -20,10 +25,10 @@ final class Abd100 extends XvpVehicle {
     private int lid, left, right;
 
     private static EntityDataAccessor<Byte> counter() {
-        return SynchedEntityData.defineId(Abd100.class, EntityDataSerializers.BYTE);
+        return SynchedEntityData.defineId(Zbd100.class, EntityDataSerializers.BYTE);
     }
 
-    Abd100(EntityType<?> type, Level level) {
+    Zbd100(EntityType<?> type, Level level) {
         super(type, level);
     }
 
@@ -72,6 +77,21 @@ final class Abd100 extends XvpVehicle {
         }
         return bone.contains("_L") ? Mth.lerp(partialTick, lastLeft, left)
                 : Mth.lerp(partialTick, lastRight, right);
+    }
+
+    @Override
+    boolean guidedTarget(Entity target) {
+        if (!super.guidedTarget(target)) return false;
+        Entity root = target.getRootVehicle();
+        if (root instanceof VehicleEntity vehicle) {
+            VehicleType type = vehicle.getVehicleType();
+            EngineType engine = vehicle.computed().getEngineType();
+            if (type == VehicleType.HELICOPTER || type == VehicleType.AIRPLANE
+                    || type == VehicleType.DRONE || type == VehicleType.AIRSHIP
+                    || engine == EngineType.HELICOPTER || engine == EngineType.AIRCRAFT
+                    || engine == EngineType.AIRSHIP) return false;
+        }
+        return SeekTool.IN_HEIGHT_RANGE.test(root, 0.0, 2.0);
     }
 
     @Override

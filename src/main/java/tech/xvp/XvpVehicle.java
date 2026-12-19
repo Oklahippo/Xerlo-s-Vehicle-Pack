@@ -110,7 +110,7 @@ public class XvpVehicle extends VehicleEntity {
     }
 
     boolean requiresGuidedLock(String key) {
-        return this instanceof Abd100 && ("Missile".equals(key) || "SwarmDrone".equals(key))
+        return this instanceof Zbd100 && ("Missile".equals(key) || "SwarmDrone".equals(key))
                 || getType() == XvpMod.BORSUK.get() && "Missile".equals(key);
     }
 

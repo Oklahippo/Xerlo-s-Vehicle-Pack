@@ -12,12 +12,12 @@ import java.util.Map;
 import net.minecraft.util.Mth;
 
 /** Plays the authored Blockbench tracks against the vehicle's independent state clocks. */
-final class AbdAnimation {
+final class ZbdAnimation {
     private record Track(String action, boolean rotate, float[][] frames) {}
     private static final Map<String, Track> TRACKS = load();
 
     private static Map<String, Track> load() {
-        try (var stream = AbdAnimation.class.getResourceAsStream("/assets/xvp/animations/abd_100.json");
+        try (var stream = ZbdAnimation.class.getResourceAsStream("/assets/xvp/poses/zbd_100.json");
              var reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
             return new Gson().fromJson(reader, new TypeToken<Map<String, Track>>() {});
         } catch (IOException ex) {
@@ -25,7 +25,7 @@ final class AbdAnimation {
         }
     }
 
-    static void apply(Abd100 vehicle, VehicleModelInstance model, float partial, float open) {
+    static void apply(Zbd100 vehicle, VehicleModelInstance model, float partial, float open) {
         for (var entry : TRACKS.entrySet()) {
             String name = entry.getKey();
             var bone = model.getBone("move_" + name);

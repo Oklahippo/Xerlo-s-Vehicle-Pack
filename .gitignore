@@ -6,6 +6,7 @@ out/
 
 # IDE
 .idea/
+__pycache__/
 *.iml
 *.ipr
 *.iws

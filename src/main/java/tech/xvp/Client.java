@@ -2,7 +2,11 @@
 package tech.xvp;
 
 import com.atsuishio.superbwarfare.client.model.entity.VehicleModelInstance;
+import com.atsuishio.superbwarfare.client.overlay.VehicleMainWeaponHudOverlay;
 import com.atsuishio.superbwarfare.client.renderer.entity.BasicVehicleRenderer;
+import com.atsuishio.superbwarfare.event.ClientEventHandler;
+import com.atsuishio.superbwarfare.tools.SeekTool;
+import com.github.mcmodderanchor.simplebedrockmodel.v2.common.model.runtime.BoneState;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import com.atsuishio.superbwarfare.client.renderer.projectile.BasicProjectileRenderer;
 import net.minecraft.resources.ResourceLocation;
@@ -11,19 +15,55 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.util.Mth;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+
+import java.util.Comparator;
+import java.util.List;
 
 /** Keeps renderer registration and all Minecraft client types on the physical client. */
 @EventBusSubscriber(modid = XvpMod.ID, value = Dist.CLIENT)
 public final class Client {
     private Client() {}
 
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void filterGroundLocks(ClientTickEvent.Post event) {
+        var minecraft = Minecraft.getInstance();
+        var player = minecraft.player;
+        if (player == null || !(player.getVehicle() instanceof Zbd100 vehicle)
+                || !vehicle.requiresGuidedLock(vehicle.getGunName(vehicle.getSeatIndex(player)))) return;
+        var overlay = VehicleMainWeaponHudOverlay.INSTANCE;
+        var candidates = overlay.getEntities();
+        if (candidates != null && !candidates.isEmpty()) {
+            overlay.setEntities(candidates.stream().filter(vehicle::guidedTarget).toList());
+        }
+        var nearest = ClientEventHandler.nearestEntityVehicle;
+        if (nearest != null && !vehicle.guidedTarget(nearest)) {
+            var camera = minecraft.gameRenderer.getMainCamera().getPosition();
+            var direction = vehicle.getSeekVec(player, 1f);
+            var valid = overlay.getEntities();
+            ClientEventHandler.nearestEntityVehicle = valid == null || direction == null ? null
+                    : valid.stream().min(Comparator.comparingDouble(
+                            target -> SeekTool.calculateAngle(camera, direction, target))).orElse(null);
+            if (ClientEventHandler.seekingEntityVehicle == nearest && ClientEventHandler.seekingTimeVehicle == 1
+                    && ClientEventHandler.nearestEntityVehicle != null) {
+                ClientEventHandler.seekingEntityVehicle = ClientEventHandler.nearestEntityVehicle;
+            }
+        }
+        var seeking = ClientEventHandler.seekingEntityVehicle;
+        var locked = ClientEventHandler.lockingEntityVehicle;
+        if ((seeking != null && !vehicle.guidedTarget(seeking)) || (locked != null && !vehicle.guidedTarget(locked))) {
+            ClientEventHandler.INSTANCE.seekFailure(player);
+        }
+    }
+
     @SubscribeEvent
     public static void register(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(XvpMod.ABD_100.get(), ctx -> new Tracks(ctx, Tracks.ABD100));
-        var atlas = ResourceLocation.fromNamespaceAndPath(XvpMod.ID, "textures/bedrock/vehicle/abd_100.png");
+        event.registerEntityRenderer(XvpMod.ZBD_100.get(), ctx -> new Tracks(ctx, Tracks.ZBD100));
+        var atlas = ResourceLocation.fromNamespaceAndPath(XvpMod.ID, "textures/bedrock/vehicle/zbd_100.png");
         event.registerEntityRenderer(XvpMod.LOITERING.get(), ctx -> new BasicProjectileRenderer<LoiteringMunition>(ctx) {
             @Override public ResourceLocation getTextureLocation(LoiteringMunition entity) { return atlas; }
         });
@@ -39,7 +79,8 @@ public final class Client {
     /** Adds door and store animations after SBW applies its turret and recoil transforms. */
     private static class Moving extends BasicVehicleRenderer {
         private static final String[] PANES = {
-            "pane_glass_front", "pane_glass_rear", "pane_nose_hatch", "pane_pilot_hatch"
+            "pane_glass_front", "pane_glass_rear", "pane_nose_hatch", "pane_pilot_hatch",
+            "pane_hull", "pane_door_upper_port", "pane_door_upper_starboard"
         };
 
         Moving(EntityRendererProvider.Context context) {
@@ -76,10 +117,10 @@ public final class Client {
                 return;
             }
             float open = vehicle.doorProgress(partialTick);
-            if (vehicle instanceof Abd100 abd) {
-                AbdAnimation.apply(abd, model, partialTick, open);
-                stores(model, "round", 6, abd.getAmmoCount("Missile"));
-                int drones = abd.getAmmoCount("SwarmDrone");
+            if (vehicle instanceof Zbd100 zbd) {
+                ZbdAnimation.apply(zbd, model, partialTick, open);
+                stores(model, "round", 6, zbd.getAmmoCount("Missile"));
+                int drones = zbd.getAmmoCount("SwarmDrone");
                 show(model, "drone_L", drones >= 1);
                 show(model, "drone_R", drones >= 2);
             } else if (vehicle instanceof Comanche comanche) {
@@ -190,19 +231,27 @@ public final class Client {
 
     /** Samples a closed Y/Z path in Bedrock units relative to the top-front pivot. */
     private static final class Tracks extends Moving {
-        private static final int LINKS = 100;
+        private static final int LINKS = 40;
+        private static final float PHASE_PERIOD = 100f;
+        private static final float LINK_LENGTH = 6f;
+        private static final float JOINT_OVERLAP = .62f;
         private static final double[][] KURGANETS = {
-            {0, 0}, {0, 90}, {-1, 93}, {-3, 95}, {-6, 96}, {-9, 95}, {-16, 85}, {-18.2, 80},
-            {-18.2, 11}, {-17, 8}, {-10, -3}, {-6, -5}, {-3, -4}, {-1, -2}, {0, 0}
+            {0, 0}, {0, 91}, {-.58, 93.95}, {-2.7, 96.15}, {-5.13, 96.85},
+            {-7.9, 96.14}, {-9.19, 95.1}, {-17.16, 85.94}, {-18.24, 84.1},
+            {-18.45, 82.3}, {-18.45, 11.6}, {-18.18, 9.7}, {-17.7, 8.6},
+            {-9.95, -3.68}, {-7.9, -5.43}, {-5.13, -6.15}, {-2.35, -5.38}, {-.54, -3.1}, {0, 0}
         };
         private static final double[][] BORSUK = {
-            {0, 0}, {0, 90}, {-1, 93}, {-3, 95}, {-6, 96}, {-9, 95}, {-15, 82}, {-17, 78},
-            {-17, 14}, {-16, 10}, {-10, -3}, {-6, -5}, {-3, -4}, {-1, -2}, {0, 0}
+            {-.5, 0}, {-.5, 89.65}, {-1.35, 92.76}, {-3.69, 94.96}, {-6.72, 95.77},
+            {-9.74, 95.02}, {-12.32, 92.25}, {-16.78, 80.71}, {-17.2, 78.4},
+            {-17.2, 13.6}, {-16.95, 11.72}, {-12.44, -2.64}, {-9.76, -5.82},
+            {-6.72, -6.62}, {-3.65, -5.82}, {-1.35, -3.64}, {-.5, 0}
         };
-        private static final double[][] ABD100 = {
-            {0, 0}, {0, 94.6}, {-1, 97.9}, {-3, 99.6}, {-5.4, 100.1}, {-8.8, 99.1},
-            {-16, 85.3}, {-16.87, 82}, {-16.87, 10.8}, {-16, 7.6}, {-8.8, -4.1},
-            {-5.1, -5.4}, {-2, -4.3}, {-.5, -2.2}, {0, 0}
+        private static final double[][] ZBD100 = {
+            {0, 0}, {0, 94.6}, {-.65, 97.3}, {-2.68, 99.25}, {-5.37, 99.95},
+            {-8, 99.24}, {-10.15, 96.92}, {-16.39, 84.3}, {-16.75, 82.05},
+            {-16.75, 10.8}, {-16.37, 8.4}, {-10.11, -2.97}, {-8.05, -5.12},
+            {-5.11, -5.91}, {-2.4, -5.2}, {-.48, -2.92}, {0, 0}
         };
         private final double[][] path;
         private final double[] offsets;
@@ -218,42 +267,56 @@ public final class Client {
             }
         }
 
-        private enum Component { Y, Z, PITCH }
-
-        private float sample(float phase, Component component) {
-            double distance = phase * offsets[path.length - 1] / LINKS;
+        private float sample(float phase, int axis) {
+            double distance = phase * offsets[path.length - 1] / PHASE_PERIOD;
             int i = 0;
             while (i < path.length - 2 && offsets[i + 1] < distance) {
                 i++;
             }
             double[] from = path[i];
             double[] to = path[i + 1];
-            if (component == Component.PITCH) {
-                return (float) Math.toDegrees(Math.atan2(to[0] - from[0], to[1] - from[1]));
-            }
-            int axis = component == Component.Y ? 0 : 1;
             double fraction = (distance - offsets[i]) / (offsets[i + 1] - offsets[i]);
             return (float) (from[axis] + (to[axis] - from[axis]) * fraction);
         }
 
         @Override
         public float getTrackDistance() {
-            return 1f;
+            return PHASE_PERIOD / LINKS;
         }
 
         @Override
         public float getBoneMoveY(float phase) {
-            return sample(phase, Component.Y);
+            return sample(phase, 0);
         }
 
         @Override
         public float getBoneMoveZ(float phase) {
-            return sample(phase, Component.Z);
+            return sample(phase, 1);
         }
 
         @Override
-        public float getBoneRotX(float phase) {
-            return sample(phase, Component.PITCH);
+        public void transformCustomModelPart(VehicleEntity entity, VehicleModelInstance model,
+                                             PoseStack stack, float yaw, float partialTick) {
+            super.transformCustomModelPart(entity, model, stack, yaw, partialTick);
+            var groups = model.getBoneGroups();
+            alignLinks(groups.getLeftTrackMove());
+            alignLinks(groups.getRightTrackMove());
+        }
+
+        private static void alignLinks(List<BoneState> links) {
+            if (links.isEmpty()) return;
+            float firstY = links.getFirst().y;
+            float firstZ = links.getFirst().z;
+            for (int index = 0; index < links.size(); index++) {
+                var link = links.get(index);
+                boolean last = index + 1 == links.size();
+                float rise = (last ? firstY : links.get(index + 1).y) - link.y;
+                float run = (last ? firstZ : links.get(index + 1).z) - link.z;
+                link.y += rise * .5f;
+                link.z += run * .5f;
+                link.rotation.rotationX((float) -Math.atan2(rise, run));
+                link.zScale = (Mth.sqrt(rise * rise + run * run) + JOINT_OVERLAP) / LINK_LENGTH;
+            }
         }
 
         @Override

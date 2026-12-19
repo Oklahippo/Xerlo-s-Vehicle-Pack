@@ -461,7 +461,7 @@
         "SeekRange": 512,
         "SeekAngle": 20,
         "SeekTime": 10,
-        "MaxTargetHeight": 114514,
+        "MaxTargetHeight": 2,
         "MinTargetSize": 0.9,
         "OnlyLockEntity": true
       },
@@ -598,7 +598,7 @@
         "SeekRange": 512,
         "SeekAngle": 20,
         "SeekTime": 10,
-        "MaxTargetHeight": 114514,
+        "MaxTargetHeight": 2,
         "MinTargetSize": 0.9,
         "OnlyLockEntity": true
       },

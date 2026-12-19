@@ -1,10 +1,22 @@
 # 版本记录 / Changelog
 
+## [0.6.1](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/releases/tag/v0.6.1)
+
+- 更正 ZBD100 名称，旧实体 ID `xvp:abd_100` 可通过别名加载。增加独立八一标识，修复车底、甲板穿模和库尔干人的格栅、侧甲与履带挡板。
+- 三辆地面载具统一深蓝观察窗。米-35M 修正舷窗朝向，分开玻璃与机尾红星贴图。
+- Corrected the ZBD100 name and retained the old entity ID as an alias. Added separate side insignia, fixed hull clipping and repaired the Kurganets grille, armor recesses and track guards.
+- Ground vehicles now use dark blue optics. Mi-35M windows face outward and use a separate texture region from the tail stars.
+
+- 简化库尔干人、獾式、ZBD100、米‑35M 的重复细节，保留内饰、活动舱门和挂载。三辆履带车各由 400 根履带骨骼降至 80 根。修正 ZBD100履带配色与负重轮位置。[实机对照](art/README.md#061)
+- ZBD100无人机与巡飞弹仅锁定地面目标。客户端过滤航空器，服务端在发射前复核。獾式长钉的锁定规则不变。
+- Simplified repeated details on the Kurganets-25, Borsuk, ZBD100 and Mi-35M. Each tracked vehicle now uses 80 track bones instead of 400. Corrected ZBD100 tread colors and wheel alignment.
+- ZBD100 heavy drones and VLS munitions now lock ground targets only, with client filtering and server-side checks. Borsuk targeting is unchanged.
+
 ## 0.6.0 · 发布 / Release
 
-新增六座 100 式坦克支援车，配备 40 mm 埋头弹机炮、7.62 mm 同轴机枪、六联垂发巡飞弹和两架重型无人机。四席共用制导武器，舱盖和升降平台随选弹、装填状态变化。獾式长钉改为锁定后射后不理，獾式与 100 式导弹可攻击空中载具。
+新增六座 ZBD100坦克支援车，配备 40 mm 埋头弹机炮、7.62 mm 同轴机枪、六联垂发巡飞弹和两架重型无人机。四席共用制导武器，舱盖和升降平台随选弹、装填状态变化。獾式长钉改为锁定后射后不理，獾式与 ZBD100导弹可攻击空中载具。
 
-Added the six-seat Type 100 with a 40 mm cannon, 7.62 mm coax, six vertical-launch loitering munitions and two heavy drones. Four seats share the guided weapons. Selection and reloading operate the launch cover and drone lifts. Borsuk and Type 100 guided missiles can engage air vehicles and fire after locking.
+Added the six-seat ZBD100 with a 40 mm cannon, 7.62 mm coax, six vertical-launch loitering munitions and two heavy drones. Four seats share the guided weapons. Selection and reloading operate the launch cover and drone lifts. Borsuk and ZBD100 guided missiles can engage air vehicles and fire after locking.
 
 新增双座 RAH-66 科曼奇。两席共享反坦克和空空导弹，离地高度控制起落架、内置弹舱和机炮。暂未发布。
 

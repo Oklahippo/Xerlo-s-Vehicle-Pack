@@ -1,69 +1,71 @@
-# Xerlo's Vehicle Pack (XVP) · 得罗载具包
+# Xerlo's Vehicle Pack · 得罗载具包 (XVP)
 
-Minecraft 1.21.1 · NeoForge · Superb Warfare 0.8.9.2
+[下载 / Download](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/releases/latest) · [更新记录 / Changelog](CHANGELOG.md) · [Blockbench 源文件 / Models](art/README.md)
 
-XVP adds distinctive vehicles to Superb Warfare. Every vehicle has an interior, and parking at a charging station opens its service doors automatically.
+## 安装 / Installation
 
-XVP 为 Superb Warfare 增加独特载具。所有载具都有内饰，停在充电站范围内会自动打开整备舱门。
+Minecraft **1.21.1** · **NeoForge** · Java **21** · [Superb Warfare **0.8.9.2**](https://github.com/Mercurows/SuperbWarfare)
 
-## Vehicles / 载具
+先安装上述版本和 SBW 所需的依赖，包括 GeckoLib 和 Kotlin for Forge。把 XVP 的 JAR 放进 `mods`，客户端与服务端使用相同版本。
 
-| Vehicle / 载具 | Highlight / 特色 |
-| --- | --- |
-| Kurganets-25 / 库尔干人-25 | Rear-mounted turret and interior crew stations / 后置火炮炮塔与车内乘员席 |
-| Borsuk / 獾式 | Twin-cell Spike launcher with fire-and-forget lock / 双联长钉发射箱，锁定后射后不理 |
-| Type 100 / 100 式坦克支援车 | 40 mm cannon, six VLS loitering munitions and two heavy drones / 40 mm 埋头弹炮、六联垂发巡飞弹、两架重型无人机 |
-| RAH-66 Comanche / 科曼奇 | Work in progress / 开发中 |
+Install the versions above and SBW’s dependencies, including GeckoLib and Kotlin for Forge. Put the same XVP JAR in the `mods` folder on both client and server.
 
-![Type 100](docs/images/abd100-overview.png)
+## 载具 / Vehicles
 
-![Kurganets-25](docs/images/kurganets-overview-hd.png) ![Borsuk](docs/images/borsuk-overview-hd.png)
+每辆车都有内饰。停在充电站范围内时，舱门自动打开。
 
-## Type 100 / 100 式
+All vehicles have interiors. Doors open automatically when parked near a charging station.
 
-Seats 2–5 share the guided weapons. Hold **X** to lock a target, then fire after the lock tone. The loitering munition rises vertically before using AGM-65 guidance. The drone follows the same missile guidance path, rises first, flies slower than the loitering munition, and deals more damage. Both ground and air vehicles can be engaged.
+| 载具 / Vehicle | 座位 / Seats | 武器与操作 / Weapons and controls |
+| --- | ---: | --- |
+| 米-35M / Mi-35M | 10 | 驾驶员使用火箭弹，武器官控制机炮，两人共用 8 枚导弹。<br>The pilot fires rockets and the gunner controls the cannon. They share eight missiles. |
+| 库尔干人-25 / Kurganets-25 | 11 | 机炮安装在炮塔后半部，两侧各有两枚反坦克导弹。<br>The cannon sits toward the rear of the turret, with two anti-tank missiles on each side. |
+| 獾式 / Borsuk | 9 | 双联装长钉导弹，锁定后发射，无需持续瞄准。<br>The twin Spike launcher fires guided missiles that track the target after launch. |
+| ZBD100 坦克支援车 / ZBD100 Tank Support Vehicle | 6 | 1 号位控制 40 mm 埋头弹炮和同轴机枪。2–5 号位共用 6 枚垂发巡飞弹和 2 架无人机。<br>Seat 1 controls the 40 mm cannon and coaxial machine gun. Seats 2–5 share six vertical-launch munitions and two drones. |
+| RAH-66 科曼奇 / Comanche | 2 | 开发中 / Work in progress |
 
-2–5 号位共享制导武器。按住 **X** 锁定目标，锁定提示音结束后开火。巡飞弹先垂直升空，再使用小牛式寻的逻辑；无人机采用相同寻的逻辑，先升空，速度比巡飞弹更慢，伤害更高。地面和空中载具都可以作为目标。
+![米-35M / Mi-35M](docs/images/mi35m.png)
+![库尔干人-25 / Kurganets-25](docs/images/kurganets-overview-hd.png)
+![獾式 / Borsuk](docs/images/borsuk-overview-hd.png)
+![ZBD100](docs/images/zbd100-overview.png)
 
-![VLS cover](docs/images/abd100-vls-open.png)
+<details>
+<summary>内饰与舱门 / Interiors and doors</summary>
 
-![Interior](docs/images/abd100-interior-hd.png)
+![米-35M / Mi-35M](docs/images/mi35-interior-hd.png)
+![库尔干人-25 / Kurganets-25](docs/images/kurganets-interior-hd.png)
+![獾式 / Borsuk](docs/images/borsuk-interior-hd.png)
+![ZBD100](docs/images/zbd100-interior-hd.png)
+![尾门 / Rear ramp](docs/images/zbd100-ramp-open.png)
 
-![Borsuk interior](docs/images/borsuk-interior-hd.png) ![Kurganets-25 interior](docs/images/kurganets-interior-hd.png)
+</details>
 
-### GIF demonstrations / GIF 演示
+## ZBD100
 
-![Drone reload](docs/media/abd100-drone-reload.gif)
+2–5 号位按右键使用车顶视角。选中武器，按住 **X** 锁定地面目标，等舱盖打开或无人机展开后开火。两种武器都会先升空再转向目标。
 
-![VLS attack](docs/media/abd100-vls-attack.gif)
+In seats 2–5, right-click for the rooftop view. Select a weapon and hold **X** to lock a ground target. Fire once the launch cover opens or the drone unfolds. Both weapons climb before turning toward the target.
 
-![Drone attack](docs/media/abd100-drone-attack.gif)
+![无人机装填与展开 / Drone reload and deployment](docs/media/zbd100-drone-reload.gif)
 
-## Install / 安装
+[垂发巡飞弹攻击 / VLS attack](docs/media/zbd100-vls-attack.gif) · [无人机攻击 / Drone attack](docs/media/zbd100-drone-attack.gif)
 
-Install Superb Warfare **0.8.9.2** for Minecraft **1.21.1 NeoForge**, then place the XVP JAR in the mods folder. Use the same XVP and SBW versions on the client and server. Java 21 is required.
-
-先安装 Minecraft **1.21.1 NeoForge**、Superb Warfare **0.8.9.2**，再把 XVP JAR 放入 mods。客户端和服务端必须使用相同的 XVP 与 SBW 版本。需要 Java 21。
-
-Superb Warfare: https://github.com/Mercurows/SuperbWarfare
-
-Spawn examples:
+## 召唤命令 / Summon commands
 
 ~~~mcfunction
+/summon xvp:mi_35m ~ ~1 ~
 /summon xvp:kurganets_25 ~ ~1 ~
 /summon xvp:borsuk ~ ~1 ~
-/summon xvp:abd_100 ~ ~1 ~
+/summon xvp:zbd_100 ~ ~1 ~
+/summon xvp:rah_66 ~ ~1 ~
 ~~~
 
-## Roadmap / 计划
+## 计划 / Plans
 
-More vehicles, a Minecraft 1.20.1 Forge build, and SBW 0.8.10 support are planned. RAH-66 remains work in progress.
+继续添加载具，计划支持 Minecraft 1.20.1 Forge 和 SBW 0.8.10。
 
-计划制作更多载具、Minecraft 1.20.1 Forge 版，并适配 SBW 0.8.10。RAH-66 仍在开发中。
+More vehicles, a Minecraft 1.20.1 Forge build and support for SBW 0.8.10 are planned.
 
-## License / 许可
+## 署名与许可 / Credits and licenses
 
-- Code: GPL-3.0-only (LICENSE)
-- Original artwork, models, textures and animations: CC BY-NC 4.0 (ART-LICENSE.md)
-
-Editable Blockbench sources are listed in art/README.md.
+[Oklahippo](https://github.com/Oklahippo) · 代码 / Code [GPL-3.0-only](LICENSE) · 原创美术 / Original artwork [CC BY-NC 4.0](ART-LICENSE.md)

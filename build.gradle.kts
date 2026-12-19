@@ -8,7 +8,7 @@ version = "${project.property("mod_version")}-mc${project.property("minecraft_ve
 group = "tech.xvp"
 
 base {
-    archivesName.set("XVP-sbw0.8.9.2")
+    archivesName.set("XVP-NeoForge-sbw0.8.9.2")
 }
 
 java {

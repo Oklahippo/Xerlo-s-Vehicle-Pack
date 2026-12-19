@@ -4,6 +4,7 @@ package tech.xvp;
 import com.atsuishio.superbwarfare.api.event.RegisterContainersEvent;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.neoforged.bus.api.IEventBus;
@@ -35,11 +36,11 @@ public final class XvpMod {
                     .fireImmune()
                     .build(ID + ":rah_66"));
 
-    static final DeferredHolder<EntityType<?>, EntityType<VehicleEntity>> ABD_100 =
-            TYPES.register("abd_100", () -> EntityType.Builder
-                    .<VehicleEntity>of(Abd100::new, MobCategory.MISC)
+    static final DeferredHolder<EntityType<?>, EntityType<VehicleEntity>> ZBD_100 =
+            TYPES.register("zbd_100", () -> EntityType.Builder
+                    .<VehicleEntity>of(Zbd100::new, MobCategory.MISC)
                     .sized(3.46f, 2.1f).setTrackingRange(512).setUpdateInterval(1)
-                    .fireImmune().build(ID + ":abd_100"));
+                    .fireImmune().build(ID + ":zbd_100"));
 
     static final DeferredHolder<EntityType<?>, EntityType<LoiteringMunition>> LOITERING =
             TYPES.register("loitering_munition", () -> EntityType.Builder
@@ -54,6 +55,7 @@ public final class XvpMod {
                     .fireImmune().build(ID + ":heavy_drone"));
 
     public XvpMod(IEventBus bus) {
+        TYPES.addAlias(ResourceLocation.fromNamespaceAndPath(ID, "abd_100"), ZBD_100.getId());
         TYPES.register(bus);
         bus.addListener(XvpMod::setup);
     }
@@ -78,7 +80,7 @@ public final class XvpMod {
             containers.add(BORSUK);
             containers.add(MI_35M);
             containers.add(RAH_66);
-            containers.add(ABD_100);
+            containers.add(ZBD_100);
         });
     }
 }

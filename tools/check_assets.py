@@ -1,12 +1,59 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Check XVP assets without Minecraft, or verify the built release JAR."""
 import json
+import math
 from pathlib import Path
 import sys
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
-VEHICLES = {"kurganets_25": (11, 4), "borsuk": (9, 2), "mi_35m": (10, 8), "rah_66": (2, 6), "abd_100": (6, 6)}
+VEHICLES = {"kurganets_25": (11, 4), "borsuk": (9, 2), "mi_35m": (10, 8), "rah_66": (2, 6), "zbd_100": (6, 6)}
+WHEELS = {"kurganets_25": 9, "borsuk": 8, "zbd_100": 8}
+
+
+def check_geometry(name, bones):
+    faces = triangles = 0
+    for key, bone in bones.items():
+        for cube in bone.get("cubes", []):
+            assert all(math.isfinite(value) and value > 0 for value in cube["size"]), (name, key)
+            count = len(cube["uv"]) if isinstance(cube["uv"], dict) else 6
+            faces += count
+            triangles += 2 * count
+        mesh = bone.get("poly_mesh")
+        if not mesh:
+            continue
+        fields = ("positions", "normals", "uvs")
+        for field in fields:
+            assert all(math.isfinite(value) for row in mesh[field] for value in row), (name, key, field)
+        for poly in mesh["polys"]:
+            assert len(poly) in (3, 4), (name, key)
+            corners = poly[:3] if len(poly) == 4 and poly[2] == poly[3] else poly
+            assert len({vertex[0] for vertex in corners}) == len(corners), (name, key)
+            for vertex in corners:
+                assert len(vertex) == 3
+                for index, field in zip(vertex, fields):
+                    assert 0 <= index < len(mesh[field]), (name, key, field)
+            faces += 1
+            triangles += len(corners) - 2
+    print(f"{name}: {faces} faces, {triangles} triangle equivalents, {len(bones)} bones")
+
+
+def check_tracks(name, bones):
+    expected = {f"trackMov{side}{index}" for side in "LR" for index in range(40)}
+    assert {key for key in bones if key.startswith(("trackMov", "trackRot"))} == expected, name
+    for side in "LR":
+        first = bones[f"trackMov{side}0"]
+        for index in range(40):
+            link = bones[f"trackMov{side}{index}"]
+            assert link["parent"] == "root" and link["pivot"] == first["pivot"]
+            assert link["cubes"] == first["cubes"]
+        belt, cleat = first["cubes"]
+        assert belt["size"][2] == 6 and cleat["size"][2] < 6
+        for cube in (belt, cleat):
+            assert math.isclose(cube["origin"][2] + cube["size"][2] / 2, first["pivot"][2])
+        for index in range(WHEELS[name]):
+            wheel = bones[f"wheel{side}{index}"]
+            assert wheel["poly_mesh"]["polys"] and not wheel.get("cubes")
 
 
 def check(read):
@@ -39,6 +86,7 @@ def check(read):
         assert len(bones) == len(geometry["bones"]), name
         for bone in bones.values():
             assert bone.get("parent", "root") in bones, bone["name"]
+        check_geometry(name, bones)
 
         def stores(key, prefix, count):
             weapon = data["Weapons"][key]
@@ -102,6 +150,17 @@ def check(read):
             for key in ("frontdoor", "backdoor", "tailgear", "main", "tail"):
                 assert "move_" + key in bones
         elif name == "mi_35m":
+            for section, count in (("hull", 4), ("door_upper_port", 2), ("door_upper_starboard", 2)):
+                pane = bones["move_pane_" + section]
+                assert pane["parent"] == ("hull" if section == "hull" else "move_" + section)
+                assert len(pane["cubes"]) == count
+                for window in pane["cubes"]:
+                    outward = "east" if window["origin"][0] < 0 else "west"
+                    assert set(window["uv"]) == {outward}
+                    assert window["uv"][outward]["uv"][0] < 448
+            for section in ("glass_front", "glass_rear", "nose_hatch", "pilot_hatch"):
+                glass = bones["move_pane_" + section]["poly_mesh"]
+                assert glass["polys"] and all(uv[0] < 448 / 512 for uv in glass["uvs"])
             for seat in data["Seats"][:2]:
                 assert "DriverMissile" in seat["Weapons"]
             stores("DriverMissile", "round", missiles)
@@ -110,17 +169,21 @@ def check(read):
             assert min(p[1] for p in positions[:4]) > max(p[1] for p in positions[4:])
         else:
             stores("Missile", "round", missiles)
-            for side in "LR":
-                for i in range(100):
-                    assert bones[f"trackRot{side}{i}"]["parent"] == f"trackMov{side}{i}"
-        if name in ("borsuk", "abd_100"):
+            check_tracks(name, bones)
+        if name in ("borsuk", "zbd_100"):
             missile = data["Weapons"]["Missile"]
             assert missile["Projectile"] == ("superbwarfare:javelin_missile" if name == "borsuk"
                                               else "xvp:loitering_munition")
             for key in (["Missile"] if name == "borsuk" else ["Missile", "SwarmDrone"]):
                 seek = data["Weapons"][key]["SeekWeaponInfo"]
-                assert seek["OnlyLockEntity"] and seek["MaxTargetHeight"] == 114514
-        if name == "abd_100":
+                assert seek["OnlyLockEntity"] and not seek["CanGuidedByRadar"]
+                assert seek["MaxTargetHeight"] == (2 if name == "zbd_100" else 114514)
+        if name == "zbd_100":
+            for side, outward in (("L", "west"), ("R", "east")):
+                plates = bones["skirts_" + side]["cubes"]
+                decals = [cube for cube in plates if set(cube["uv"]) == {outward}]
+                assert len(decals) == 1
+                assert decals[0]["uv"][outward]["uv_size"] == [256, 256]
             crew = data["Seats"]
             assert crew[0]["Weapons"] == ["Cannon", "MachineGun"] and not crew[5].get("Weapons")
             for seat in crew[1:5]:
@@ -141,7 +204,7 @@ def check(read):
                     assert pos[1] > 2
                 path = weapon["Projectile"].split(":")[1]
                 assert load(f"assets/xvp/models/bedrock/projectile/{path}.geo.json")["minecraft:geometry"]
-            tracks = load("assets/xvp/animations/abd_100.json")
+            tracks = load("assets/xvp/poses/zbd_100.json")
             flight = load("assets/xvp/animations/bedrock/projectile/heavy_drone.animation.json")
             assert len(flight["animations"]["animation.projectile.idle"]["bones"]) == 4
             for name_key, track in tracks.items():
@@ -170,4 +233,5 @@ if __name__ == "__main__":
             assert not any("Probe.class" in n for n in jar.namelist())
             metadata = jar.read("META-INF/neoforge.mods.toml").decode()
             assert 'modId = "xvp"' in metadata and "${" not in metadata
+            assert 'versionRange = "[0.8.9.2]"' in metadata
             check(jar.read)

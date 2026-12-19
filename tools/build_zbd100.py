@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""Convert the ABD100 R4 project, including its animation tracks. Requires numpy."""
+"""Convert the ZBD100 R4 project, including its animation tracks. Requires numpy."""
 import base64
 import json
 from pathlib import Path
@@ -8,12 +8,13 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "src/main/resources/assets/xvp"
-source = json.loads((ROOT / "art/abd_100/ABD100_R4.bbmodel").read_bytes())
+source = json.loads((ROOT / "art/zbd_100/ZBD100_R4.bbmodel").read_bytes())
 groups = {g["uuid"]: g for g in source["groups"]}
 elements = {e["uuid"]: e for e in source["elements"]}
 width, height = (source["resolution"][key] for key in ("width", "height"))
 bones = []
 poses = {}
+track_parts = {}
 
 
 def save(path, data):
@@ -31,6 +32,8 @@ def cube(e):
     result = dict(origin=[-high[0], *low[1:]],
                   size=[round(b - a, 6) for a, b in zip(low, high)], uv={})
     for name, face in e["faces"].items():
+        if face.get("texture") is None:
+            continue
         u, v, right, bottom = face["uv"]
         if name in ("up", "down"):
             u, v, right, bottom = right, bottom, u, v
@@ -81,6 +84,9 @@ def walk(node, parent=None):
     group = groups[node["uuid"]]
     key = group["name"]
     if key.startswith("track_"):
+        for child in node["children"]:
+            part = elements[child]
+            track_parts.setdefault(part["name"], part)
         return
     name = {"hull": "base", "elevation": "barrel"}.get(key, key.replace("wheel_", "wheel"))
     if key.startswith("munition_"):
@@ -103,7 +109,7 @@ def walk(node, parent=None):
 
 
 def link(part, x, y, z, w, h, length):
-    result = cube(next(e for e in elements.values() if e["name"] == part))
+    result = cube(track_parts[part])
     result.pop("rotation", None)
     result.pop("pivot", None)
     result.update(origin=[x - w / 2, y - h / 2, z - length / 2], size=[w, h, length])
@@ -114,12 +120,10 @@ for node in source["outliner"]:
     walk(node)
 for side, x in (("L", 21.04349), ("R", -21.04349)):
     y, z = 17.4, -44.85
-    for index in range(100):
-        move = f"trackMov{side}{index}"
-        bones.append(dict(name=move, parent="root", pivot=[x, y, z]))
-        bones.append(dict(name=f"trackRot{side}{index}", pivot=[x, y, z], parent=move,
-                          cubes=[link("belt", x, y, z, 7.18, 1.05, 2.27),
-                                 link("cleat", x, y + .58, z, 6.4, .26, 1.42)]))
+    for index in range(40):
+        bones.append(dict(name=f"trackMov{side}{index}", parent="root", pivot=[x, y, z],
+                          cubes=[link("belt", x, y, z, 7.18, 1.05, 6),
+                                 link("cleat", x, y + .16, z, 7.32, .98, 3.6)]))
 
 
 def export(path, model):
@@ -130,13 +134,13 @@ def export(path, model):
          {"format_version": "1.12.0", "minecraft:geometry": [dict(description=description, bones=model)]})
 
 
-export("vehicle/abd_100", bones)
-save(ASSETS / "animations/abd_100.json", poses)
-(ASSETS / "textures/bedrock/vehicle/abd_100.png").write_bytes(
+export("vehicle/zbd_100", bones)
+save(ASSETS / "poses/zbd_100.json", poses)
+(ASSETS / "textures/bedrock/vehicle/zbd_100.png").write_bytes(
     base64.b64decode(source["textures"][0]["source"].split(",", 1)[1]))
-save(ASSETS / "sbw/vehicles/abd_100.json", dict(Models=[dict(
-    Model="xvp:models/bedrock/vehicle/abd_100.geo.json",
-    Texture="xvp:textures/bedrock/vehicle/abd_100.png")]))
+save(ASSETS / "sbw/vehicles/zbd_100.json", dict(Models=[dict(
+    Model="xvp:models/bedrock/vehicle/zbd_100.geo.json",
+    Texture="xvp:textures/bedrock/vehicle/zbd_100.png")]))
 
 # The projectile renderer expects its origin at the centre and its nose along -Z.
 for key, path, angle, offset in (("move_round0", "loitering_munition", -90, 10),
