@@ -1,0 +1,8 @@
+{
+  "Models":[
+    {
+      "Model":"xvp:models/bedrock/vehicle/rah_66.geo.json",
+      "Texture":"xvp:textures/bedrock/vehicle/rah_66.png"
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+{"format_version":"1.8.0","animations":{"animation.projectile.idle":{"animation_length":1.0,"loop":true,"bones":{"prop_L_BL":{"rotation":{"0.0":[0,0,0],"1.0":[0,1440,0]}},"prop_L_BR":{"rotation":{"0.0":[0,0,0],"1.0":[0,-1440,0]}},"prop_L_FL":{"rotation":{"0.0":[0,0,0],"1.0":[0,-1440,0]}},"move_prop_L_FR":{"rotation":{"0.0":[0,0,0],"1.0":[0,1440,0]}}}}}}

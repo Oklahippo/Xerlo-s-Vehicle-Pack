@@ -26,6 +26,33 @@ public final class XvpMod {
     static final DeferredHolder<EntityType<?>, EntityType<VehicleEntity>> MI_35M =
             vehicle("mi_35m", 3.3f, 3.8f);
 
+    static final DeferredHolder<EntityType<?>, EntityType<VehicleEntity>> RAH_66 =
+            TYPES.register("rah_66", () -> EntityType.Builder
+                    .<VehicleEntity>of(Comanche::new, MobCategory.MISC)
+                    .sized(2.6f, 3.2f)
+                    .setTrackingRange(512)
+                    .setUpdateInterval(1)
+                    .fireImmune()
+                    .build(ID + ":rah_66"));
+
+    static final DeferredHolder<EntityType<?>, EntityType<VehicleEntity>> ABD_100 =
+            TYPES.register("abd_100", () -> EntityType.Builder
+                    .<VehicleEntity>of(Abd100::new, MobCategory.MISC)
+                    .sized(3.46f, 2.1f).setTrackingRange(512).setUpdateInterval(1)
+                    .fireImmune().build(ID + ":abd_100"));
+
+    static final DeferredHolder<EntityType<?>, EntityType<LoiteringMunition>> LOITERING =
+            TYPES.register("loitering_munition", () -> EntityType.Builder
+                    .<LoiteringMunition>of(LoiteringMunition::new, MobCategory.MISC)
+                    .sized(.22f, .22f).setTrackingRange(512).setUpdateInterval(1)
+                    .fireImmune().build(ID + ":loitering_munition"));
+
+    static final DeferredHolder<EntityType<?>, EntityType<HeavyDrone>> DRONE =
+            TYPES.register("heavy_drone", () -> EntityType.Builder
+                    .<HeavyDrone>of(HeavyDrone::new, MobCategory.MISC)
+                    .sized(.55f, .3f).setTrackingRange(512).setUpdateInterval(1)
+                    .fireImmune().build(ID + ":heavy_drone"));
+
     public XvpMod(IEventBus bus) {
         TYPES.register(bus);
         bus.addListener(XvpMod::setup);
@@ -50,6 +77,8 @@ public final class XvpMod {
             containers.add(KURGANETS);
             containers.add(BORSUK);
             containers.add(MI_35M);
+            containers.add(RAH_66);
+            containers.add(ABD_100);
         });
     }
 }

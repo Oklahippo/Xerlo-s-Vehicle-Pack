@@ -1,0 +1,57 @@
+// SPDX-License-Identifier: GPL-3.0-only
+package tech.xvp;
+
+import com.atsuishio.superbwarfare.client.model.entity.VehicleModelInstance;
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.util.Map;
+import net.minecraft.util.Mth;
+
+/** Plays the authored Blockbench tracks against the vehicle's independent state clocks. */
+final class AbdAnimation {
+    private record Track(String action, boolean rotate, float[][] frames) {}
+    private static final Map<String, Track> TRACKS = load();
+
+    private static Map<String, Track> load() {
+        try (var stream = AbdAnimation.class.getResourceAsStream("/assets/xvp/animations/abd_100.json");
+             var reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
+            return new Gson().fromJson(reader, new TypeToken<Map<String, Track>>() {});
+        } catch (IOException ex) {
+            throw new UncheckedIOException(ex);
+        }
+    }
+
+    static void apply(Abd100 vehicle, VehicleModelInstance model, float partial, float open) {
+        for (var entry : TRACKS.entrySet()) {
+            String name = entry.getKey();
+            var bone = model.getBone("move_" + name);
+            if (bone == null) continue;
+            Track track = entry.getValue();
+            float[][] frames = track.frames();
+            float time = switch (track.action()) {
+                case "crew_open", "ramp_open" -> open * frames[frames.length - 1][0];
+                case "recoil" -> 11 - vehicle.getShootAnimationTimer("Cannon") + partial;
+                case "coax" -> Math.min(4, 4 - vehicle.getShootAnimationTimer("MachineGun") + partial);
+                default -> vehicle.travel(track.action(), name, partial);
+            };
+            int i = 1;
+            while (i < frames.length - 1 && frames[i][0] < time) i++;
+            float[] a = frames[i - 1], b = frames[i];
+            float t = Mth.clamp((time - a[0]) / (b[0] - a[0]), 0, 1);
+            float x = Mth.lerp(t, a[1], b[1]);
+            float y = Mth.lerp(t, a[2], b[2]);
+            float z = Mth.lerp(t, a[3], b[3]);
+            if (track.rotate()) {
+                bone.rotation.rotateZYX(z * Mth.DEG_TO_RAD, y * Mth.DEG_TO_RAD, x * Mth.DEG_TO_RAD);
+            } else {
+                bone.x += x;
+                bone.y += y;
+                bone.z += z;
+            }
+        }
+    }
+}

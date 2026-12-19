@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package tech.xvp;
 
+import java.util.UUID;
+import com.atsuishio.superbwarfare.entity.vehicle.TurretWreckEntity;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
 import com.atsuishio.superbwarfare.block.entity.ChargingStationBlockEntity;
 import com.atsuishio.superbwarfare.block.entity.CreativeChargingStationBlockEntity;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
@@ -16,7 +20,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3d;
 
 /** Shares the servicing state and vehicle-specific camera rules across XVP vehicles. */
-public final class XvpVehicle extends VehicleEntity {
+public class XvpVehicle extends VehicleEntity {
     private static final EntityDataAccessor<Boolean> SERVICING =
             SynchedEntityData.defineId(XvpVehicle.class, EntityDataSerializers.BOOLEAN);
     private static final int DOOR_TICKS = 30;
@@ -99,6 +103,48 @@ public final class XvpVehicle extends VehicleEntity {
             }
         }
         return false;
+    }
+
+    protected boolean ready(LivingEntity user, String key) {
+        return true;
+    }
+
+    boolean requiresGuidedLock(String key) {
+        return this instanceof Abd100 && ("Missile".equals(key) || "SwarmDrone".equals(key))
+                || getType() == XvpMod.BORSUK.get() && "Missile".equals(key);
+    }
+
+    boolean guidedTarget(Entity target) {
+        if (target == null || !target.isAlive() || target.getRootVehicle() == this
+                || target instanceof TurretWreckEntity || target.distanceToSqr(this) > 512 * 512) return false;
+        if (target.getRootVehicle() instanceof VehicleEntity vehicle && vehicle.getVehicleType() != null) {
+            if (vehicle.isWreck()) return false;
+        }
+        return true;
+    }
+
+    private boolean permitsShot(LivingEntity user, String key, UUID lock) {
+        if (!ready(user, key)) return false;
+        if (!requiresGuidedLock(key)) return true;
+        return level() instanceof ServerLevel server && lock != null && user != null
+                && key.equals(getGunName(getSeatIndex(user))) && guidedTarget(server.getEntity(lock));
+    }
+
+    @Override
+    public void vehicleShoot(LivingEntity user, UUID lock, Vec3 position) {
+        if (permitsShot(user, getGunName(getSeatIndex(user)), lock)) {
+            super.vehicleShoot(user, lock, position);
+        }
+    }
+
+    @Override
+    public void vehicleShoot(LivingEntity user, String key, UUID lock, Vec3 position) {
+        if (permitsShot(user, key, lock)) super.vehicleShoot(user, key, lock, position);
+    }
+
+    @Override
+    public void vehicleShoot(LivingEntity user, String key, Vec3 position) {
+        if (permitsShot(user, key, null)) super.vehicleShoot(user, key, position);
     }
 
     @Override
