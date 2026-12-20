@@ -1,6 +1,15 @@
 # Xerlo's Vehicle Pack · 得罗载具包 (XVP)
 
-[下载 / Download](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/releases/latest) · [更新记录 / Changelog](CHANGELOG.md) · [Blockbench 源文件 / Models](art/README.md)
+[下载 / Download](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/releases/tag/v0.6.1) · [更新记录 / Changelog](CHANGELOG.md) · [Blockbench 源文件 / Models](art/README.md)
+
+| Minecraft | 分支 / Branch | 下载 / Release |
+| --- | --- | --- |
+| 1.20.1 · Forge · Java 17 | [mc/1.20.1-forge](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/tree/mc/1.20.1-forge) | [0.6.2](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/releases/tag/v0.6.2-mc1.20.1-forge) |
+| 1.21.1 · NeoForge · Java 21 | [mc/1.21.1-neoforge](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/tree/mc/1.21.1-neoforge) | [0.6.1](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/releases/tag/v0.6.1) |
+
+本分支含未发布的科曼奇预览。1.21.1 正式版仍为 0.6.1。
+
+This branch includes an unreleased Comanche preview. The stable 1.21.1 build is 0.6.1.
 
 ## 安装 / Installation
 
@@ -62,9 +71,9 @@ In seats 2–5, right-click for the rooftop view. Select a weapon and hold **X**
 
 ## 计划 / Plans
 
-继续添加载具，计划支持 Minecraft 1.20.1 Forge 和 SBW 0.8.10。
+继续添加载具，计划支持 SBW 0.8.10。
 
-More vehicles, a Minecraft 1.20.1 Forge build and support for SBW 0.8.10 are planned.
+More vehicles and support for SBW 0.8.10 are planned.
 
 ## 署名与许可 / Credits and licenses
 

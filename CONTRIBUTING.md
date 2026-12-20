@@ -5,13 +5,14 @@
 | 分支 / Branch | 用途 / Purpose |
 | --- | --- |
 | [main](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/tree/main) | 已发布的稳定源码 / Stable release source |
-| [mc/1.21.1-neoforge](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/tree/mc/1.21.1-neoforge) | 当前开发与 PR 目标 / Active development and PR base |
-| `release/<version>` | 每个发行版的源码快照，保持不动 / One frozen source snapshot per release |
+| [mc/1.21.1-neoforge](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/tree/mc/1.21.1-neoforge) | Minecraft 1.21.1 · NeoForge · Java 21 |
+| [mc/1.20.1-forge](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/tree/mc/1.20.1-forge) | Minecraft 1.20.1 · Forge · Java 17 |
+| `release/mc<version>-<loader>/<xvp-version>` | 每个发行版的源码快照，保持不动 / One frozen source snapshot per release |
 | `feature/<topic>`, `fix/<topic>` | 从目标平台分支建立的短期分支 / Short-lived topic branches based on the target platform |
 
-从目标平台分支新建工作分支。没有写权限时先 fork，在自己的仓库推送分支，再向上游平台分支提交 PR。移植工作开始时再创建对应的平台分支。
+从目标平台分支新建工作分支。没有写权限时先 fork，在自己的仓库推送分支，再向上游平台分支提交 PR。
 
-Start from the matching platform branch. If you lack write access, fork first, push to your fork and target the upstream platform branch. Create additional platform branches when porting begins.
+Start from the matching platform branch. If you lack write access, fork first, push to your fork and target the upstream platform branch.
 
 ```sh
 git fetch origin --tags
@@ -20,9 +21,9 @@ python tools/check_assets.py
 ./gradlew clean build
 ```
 
-依赖与本地 JAR 路径见 [README](README.md)。Windows 使用 `gradlew.bat`。离线构建需要已缓存的 Gradle 和 NeoForge 依赖。请在测试世界运行 `runClient`。不要提交存档、日志、私人配置、测试入口或本地依赖。
+依赖与本地 JAR 路径见 [开发文档 / Developer notes](docs/DEVELOPMENT.md)。Windows 使用 `gradlew.bat`。离线构建需要已缓存的 Gradle 和对应平台依赖。请在测试世界运行 `runClient`。不要提交存档、日志、私人配置、测试入口或本地依赖。
 
-See the [README](README.md) for local JAR paths. Use `gradlew.bat` on Windows. Offline builds require cached Gradle and NeoForge dependencies. Run `runClient` in a test world. Keep saves, logs, private settings, test entry points and local dependencies out of commits.
+See the [开发文档 / Developer notes](docs/DEVELOPMENT.md) for local JAR paths. Use `gradlew.bat` on Windows. Offline builds require cached Gradle and platform dependencies. Run `runClient` in a test world. Keep saves, logs, private settings, test entry points and local dependencies out of commits.
 
 ## 代码和美术 / Code and art
 

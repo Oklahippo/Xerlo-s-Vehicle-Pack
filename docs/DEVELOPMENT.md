@@ -2,9 +2,9 @@
 
 ## 从哪里开始
 
-先看 [版本记录](../CHANGELOG.md) 与 [贡献指南](../CONTRIBUTING.md)。检查 `git status -sb`、`git branch -avv` 和 `git log -5 --oneline`。当前维护线为 `mc/1.21.1-neoforge`，发布基线为 `main`，历史版本入口为 `release/<version>`。维护补丁时从对应快照另建工作分支。版本比较可用 `git diff release/0.4.2 release/0.5.0 -- src`。早期归档是独立快照，使用两端直接比较。
+先看 [版本记录](../CHANGELOG.md) 与 [贡献指南](../CONTRIBUTING.md)。检查 `git status -sb`、`git branch -avv` 和 `git log -5 --oneline`。当前维护线为 `mc/1.21.1-neoforge`，发布基线为 `main`，历史版本入口为 `release/mc<version>-<loader>/<xvp-version>`。维护补丁时从对应快照另建工作分支。版本比较可用 `git diff release/mc1.21.1-neoforge/0.4.2 release/mc1.21.1-neoforge/0.5.0 -- src`。早期归档是独立快照，使用两端直接比较。
 
-当前构建组合为 Java 21、Minecraft 1.21.1、NeoForge 21.1.228、Superb Warfare 0.8.9.2。版本与依赖范围在 `gradle.properties` 和 `src/main/resources/META-INF/neoforge.mods.toml`。本地编译需在 `libs/` 放置 `superbwarfare-0.8.9.2.jar` 和从其内提取的 `sbm.jar`、`mae.jar`。若升级 SBW，同时检查构建脚本、元数据、渲染回调、武器数据、充电站范围和 README。Forge 1.20.1 与 SBW 0.8.10 尚处于计划阶段。
+当前构建组合为 Java 21、Minecraft 1.21.1、NeoForge 21.1.228、Superb Warfare 0.8.9.2。版本与依赖范围在 `gradle.properties` 和 `src/main/resources/META-INF/neoforge.mods.toml`。本地编译需在 `libs/` 放置 `superbwarfare-0.8.9.2.jar` 和从其内提取的 `sbm.jar`、`mae.jar`。若升级 SBW，同时检查构建脚本、元数据、渲染回调、武器数据、充电站范围和 README。Forge 1.20.1 在独立分支 `mc/1.20.1-forge` 维护。
 
 ## 文件地图
 
@@ -50,7 +50,7 @@ Windows 使用 `gradlew.bat`，按实际版本更换 JAR 文件名。首次运�
 - 正反向行驶、原地转向、水平转炮、俯仰与后坐。直升机检查起飞、旋翼、挂载和双座换人射击。
 - 普通与创造充电站各测一次，观察中途移动、重新停车、满电和空架重装。
 - 检查日志中的资源错误，保存并重新进入世界。多人同步变更另测独立服务端与两个客户端。
-- 发布前检查 `git diff --check`、版本号和许可证。平台分支经审查后合入 main。让 `release/X.Y.Z` 和 `vX.Y.Z` 指向同一发布提交。上传 JAR 到 GitHub Release，核对 SHA-256。更新本页、版本记录及测试缺口。
+- 发布前检查 `git diff --check`、版本号和许可证。平台分支经审查后合入 main。让 `release/mc<version>-<loader>/X.Y.Z` 和 `vX.Y.Z-mc<version>-<loader>` 指向同一发布提交。上传 JAR 到 GitHub Release，核对 SHA-256。更新本页、版本记录及测试缺口。
 
 ## 0.6.1 验证记录
 
@@ -92,4 +92,4 @@ Windows 使用 `gradlew.bat`，按实际版本更换 JAR 文件名。首次运�
 
 ## English quick start
 
-Use the platform branch in [CONTRIBUTING](../CONTRIBUTING.md). Check [the changelog](../CHANGELOG.md) before comparing snapshots. Prepare the three local JARs described in the README, run the checks above, then use a disposable world. Registration lives in XvpMod, server state in XvpVehicle, and rendering in Client. Keep vehicle names consistent across both SBW definitions, recipes, translations and geometry. Dynamic model parts need the `move_` prefix. Check magazine indices against launch positions, both camera modes and station transitions. Record the exact runtime, tests performed and remaining gaps with each release.
+Use the platform branch in [CONTRIBUTING](../CONTRIBUTING.md). Check [the changelog](../CHANGELOG.md) before comparing snapshots. Prepare the local JARs described above, run the checks above, then use a disposable world. Registration lives in XvpMod, server state in XvpVehicle, and rendering in Client. Keep vehicle names consistent across both SBW definitions, recipes, translations and geometry. Dynamic model parts need the `move_` prefix. Check magazine indices against launch positions, both camera modes and station transitions. Record the exact runtime, tests performed and remaining gaps with each release.
