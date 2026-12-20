@@ -5,6 +5,7 @@
 | Borsuk V7 | [borsuk.bbmodel](borsuk/borsuk.bbmodel) |
 | 米-35M V8 / Mi-35M V8 | [Mi-35M-Hybrid.bbmodel](mi_35m/Mi-35M-Hybrid.bbmodel) |
 | 库尔干人-25 V11 / Kurganets-25 V11 | [kurganets25.bbmodel](kurganets_25/kurganets25.bbmodel) |
+| RAH-66 Comanche | [RAH-66_Comanche.bbmodel](rah_66/RAH-66_Comanche.bbmodel) |
 | ZBD100 R4 | [ZBD100_R4.bbmodel](zbd_100/ZBD100_R4.bbmodel) |
 
 ## 当前游戏模型 / Current in-game models
@@ -12,6 +13,12 @@
 实际发布的几何以 [运行时模型目录](../src/main/resources/assets/xvp/models/bedrock/vehicle) 为准。贴图位于 [运行时贴图目录](../src/main/resources/assets/xvp/textures/bedrock/vehicle)。上表为可编辑工程；旧版本见 Git 历史。除 ZBD100使用专用生成脚本外，重新导出时须单独保留运行时的比例、镜像、活动骨骼与挂载调整。
 
 The linked runtime geometry and textures are the source of truth for each build. Use Git history for earlier artwork. Use the ZBD100 converter for that vehicle. For the other projects, preserve in-game scaling, mirroring, rigging and store changes when exporting.
+
+## 0.6.2-preview
+
+米-35M 的座舱与舷窗，以及獾式尾门的玻璃，使用透明底和像素高光。导出时保留玻璃层的独立 UV 与 `move_pane_*` 骨骼。米-35M 的双进气罩使用连续环形网格。ZBD100 两侧共用一块 256 × 256 的透明底八一军徽。
+
+The Mi-35M windows and the Borsuk ramp window use pixel highlights on a clear background. Preserve their UVs and separate `move_pane_*` bones on export. The Mi-35M intake fairings use connected rings. Both ZBD100 side panels share a 256 × 256 insignia with transparent margins.
 
 ## 0.6.1
 
@@ -59,18 +66,8 @@ Original XVP artwork is licensed under [CC BY-NC 4.0](../ART-LICENSE.md). For no
 | 半载 / Half | ![1](../docs/images/half-b.png) | ![4](../docs/images/half-m.png) |
 | 空载 / Empty | ![0](../docs/images/empty-b.png) | ![0](../docs/images/rails.png) |
 
-## RAH-66 · 本地测试 / Local test
+## RAH-66 · 本地测试 / Local preview
 
-[生成脚本](../tools/build_comanche.py) 包含手工定义的机身截面、座舱、旋翼、起落架、挂载和 512 × 512 图集。高模和实拍仅用于对照。修改脚本后从项目目录运行 `python tools/build_comanche.py`，再执行 `python tools/check_assets.py`。生成环境需要 NumPy 和 Pillow 10.1 或更新版本。提交时同步更新脚本、几何与贴图。
+使用 JDK 21 和 NumPy，在项目根目录执行 `python tools/build_comanche.py`。脚本读取 [Blockbench 工程](rah_66/RAH-66_Comanche.bbmodel)，把机身与舱盖两张 512 × 512 贴图拼成一张 1024 × 512 的运行时图集，导出骨骼、关键帧与挂点。执行 `python tools/check_assets.py` 复核。机炮的层级为 `move_gun_lift → turret → barrel`，保留原始旋转中心。
 
-The generator defines the mesh and atlas from scratch. No GLB, OBJ or external textures are read. Regenerate with NumPy and Pillow 10.1 or newer, then run the asset checker. Commit the generator and both runtime files together.
-
-- Fixed short wings and rocket pods carry `move_air0..3` and `move_rocket0..37`.
-- `move_bay±1` panels carry `move_rail±1` as rigid children. Model closed, rotate each panel 90° to obtain launch coordinates. Alternating `move_at0..5` children follow their rails. Keep each index aligned with ShootPos.
-- `move_frontdoor` and `move_backdoor` follow station servicing. The canopy has outward-only faces with pixel highlights and transparent interiors. First-person views also hide the panes.
-
-### 混合模型 / Hybrid geometry
-
-- 以收起位置绘制弹舱门和三联架，发射坐标取展开后的弹体轴线。轮舱有独立外盖和折叠底盖。尾桨由倾斜的 `move_empennage` 带动，沿局部轴旋转。
-- `move_cradle±1` 是机炮收纳盖板。收起时开盖、回正、转向机尾、整座升入机腹，最后合盖。保留 `turret → barrel` 层级，升降位移叠加在绑定高度上。
-- The tail fan rotates inside the canted tail assembly. The gun turns aft and retracts into the open belly cavity before both shutters close. All stores, wheels and the cannon remain physically modelled during retraction.
+Run `python tools/build_comanche.py` with NumPy and JDK 21, then `python tools/check_assets.py`. The converter packs the two textures into one atlas and exports geometry, keyframes and launch positions. Keep each missile and rocket in its original group. The moving rack stays attached to the bay door when a missile is fired.

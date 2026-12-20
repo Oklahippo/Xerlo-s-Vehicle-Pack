@@ -123,11 +123,15 @@ public class XvpVehicle extends VehicleEntity {
         return true;
     }
 
+    boolean validLock(String key, Entity target) {
+        return guidedTarget(target);
+    }
+
     private boolean permitsShot(LivingEntity user, String key, UUID lock) {
         if (!ready(user, key)) return false;
         if (!requiresGuidedLock(key)) return true;
         return level() instanceof ServerLevel server && lock != null && user != null
-                && key.equals(getGunName(getSeatIndex(user))) && guidedTarget(server.getEntity(lock));
+                && key.equals(getGunName(getSeatIndex(user))) && validLock(key, server.getEntity(lock));
     }
 
     @Override

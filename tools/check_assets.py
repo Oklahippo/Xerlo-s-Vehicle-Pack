@@ -96,59 +96,42 @@ def check(read):
                 assert f"move_{prefix}{index}" in bones, (name, prefix, index)
 
         if name == "rah_66":
-            triangles = rotated = 0
-            for bone in bones.values():
-                for cube in bone.get("cubes", []):
-                    assert min(cube["size"]) > 0
-                    triangles += 2 * len(cube["uv"])
-                    if any(cube.get("rotation", [])):
-                        assert len(cube["pivot"]) == 3
-                        rotated += 1
-                if "poly_mesh" not in bone:
-                    continue
-                mesh = bone["poly_mesh"]
-                for poly in mesh["polys"]:
-                    assert len(poly) in (3, 4)
-                    assert len({v[0] for v in poly}) == len(poly)
-                    for vertex in poly:
-                        assert len(vertex) == 3
-                        for index, field in zip(vertex, ("positions", "normals", "uvs")):
-                            assert 0 <= index < len(mesh[field]), bone["name"]
-                    triangles += len(poly) - 2
-            assert bones["move_tail"]["parent"] == "move_empennage"
-            assert len(bones["move_tail"]["cubes"]) == 8
-            for side in (-1,1):
-                assert bones[f"move_fold{side}"]["parent"] == f"move_cover{side}"
-            assert rotated and "poly_mesh" in bones["base"]
-            for side in (-1, 1):
-                for part in ("cradle", "taildoors", "bay", "gear", "cover", "fairing"):
-                    assert bones[f"move_{part}{side}"]["parent"] == "base"
-            for key in ("base", "move_frontdoor", "move_backdoor"):
+            tracks = load("assets/xvp/poses/rah_66.json")
+            durations = {"gear_open": 48, "bay_open": 32, "canopy_open": 27, "cannon_deploy": 48}
+            assert {t["action"] for t in tracks} == set(durations)
+            for track in tracks:
+                assert track["bone"] in bones
+                times = [frame[0] for frame in track["frames"]]
+                assert len(times) > 1 and times == sorted(set(times))
+                assert 0 <= times[0] < times[-1] <= durations[track["action"]]
+            assert bones["barrel"]["parent"] == "turret"
+            assert bones["turret"]["parent"] == "move_gun_lift"
+            for key in ("main_rotor", "fenestron", "tail_fork"):
+                assert "move_" + key in bones
+            for key in ("03_clear_canopy", "canopy_front_L", "canopy_rear_L"):
                 pane = bones["move_pane_" + key]
-                assert pane["parent"] == key
-                faces = pane["poly_mesh"]["polys"]
-                assert len(faces) == len({frozenset(v[0] for v in poly) for poly in faces})
-            for weapon, prefix in (("DriverMissile", "at"), ("AirMissile", "air"), ("Rocket", "rocket")):
-                for i, pos in enumerate(data["Weapons"][weapon]["ShootPos"]["Positions"]):
-                    pivot = bones[f"move_{prefix}{i}"]["pivot"]
-                    x, y = pivot[0]/16, pivot[1]/16
-                    if prefix == "at":
-                        side = 1 if x > 0 else -1
-                        assert bones[f"move_rail{side}"]["parent"] == f"move_bay{side}"
-                        x, y = side * (.91 + 1.41 - y), 1.41 + abs(x) - .91
-                    assert abs(x - pos[0]) < .0001 and abs(y - pos[1]) < .0001
-            assert 0 < triangles, (name, triangles)
-            print(f"RAH-66 full mesh: {triangles} triangles")
+                assert pane["parent"] == (key if key.startswith("03") else "move_" + key)
+                assert all(u >= .5 for u, v in pane["poly_mesh"]["uvs"])
             for seat, primary in zip(data["Seats"], ("Rocket", "Cannon")):
                 assert seat["Weapons"] == [primary, "DriverMissile", "AirMissile"]
-            stores("DriverMissile", "at", missiles)
-            stores("AirMissile", "air", 4)
-            stores("Rocket", "rocket", 38)
-            assert bones["barrel"]["parent"] == "turret"
-            for i in range(6):
-                assert bones[f"move_at{i}"]["parent"] == f"move_rail{1 if i % 2 else -1}"
-            for key in ("frontdoor", "backdoor", "tailgear", "main", "tail"):
-                assert "move_" + key in bones
+                assert seat["CameraPos"]["ZoomPosition"][2] > 83.44 / 16
+            assert data["Seats"][0]["CameraPos"]["ZoomPosition"] == data["Seats"][1]["CameraPos"]["ZoomPosition"]
+            for weapon, prefix, count in (("DriverMissile", "at", missiles), ("AirMissile", "air", 2),
+                                          ("Rocket", "rocket", 38)):
+                stores(weapon, prefix, count)
+                spec = data["Weapons"][weapon]
+                if prefix != "rocket":
+                    assert spec["SeekWeaponInfo"]["OnlyLockEntity"]
+                    assert spec["Projectile"] != "superbwarfare:wire_guide_missile"
+                for i, pos in enumerate(spec["ShootPos"]["Positions"]):
+                    mount = bones[f"move_{prefix}{i}"]
+                    if prefix == "at":
+                        side = "L" if i % 2 == 0 else "R"
+                        assert mount["parent"] == "move_rack_" + side
+                        assert bones[mount["parent"]]["parent"] == "move_bay_door_" + side
+                        assert abs(pos[0]) > 1 and pos[0] * mount["pivot"][0] > 0
+                    else:
+                        assert all(abs(mount["pivot"][j] / 16 - pos[j]) < .00001 for j in (0, 1))
         elif name == "mi_35m":
             for section, count in (("hull", 4), ("door_upper_port", 2), ("door_upper_starboard", 2)):
                 pane = bones["move_pane_" + section]
@@ -161,6 +144,9 @@ def check(read):
             for section in ("glass_front", "glass_rear", "nose_hatch", "pilot_hatch"):
                 glass = bones["move_pane_" + section]["poly_mesh"]
                 assert glass["polys"] and all(uv[0] < 448 / 512 for uv in glass["uvs"])
+                assert len({v[2] for face in glass["polys"] for v in face}) > 2
+                if section.startswith("glass_"):
+                    assert "poly_mesh" not in bones[section]
             for seat in data["Seats"][:2]:
                 assert "DriverMissile" in seat["Weapons"]
             stores("DriverMissile", "round", missiles)
@@ -170,6 +156,10 @@ def check(read):
         else:
             stores("Missile", "round", missiles)
             check_tracks(name, bones)
+        if name == "borsuk":
+            pane = bones["move_pane_ramp"]
+            assert pane["parent"] == "move_ramp"
+            assert set(pane["cubes"][0]["uv"]) == {"south"}
         if name in ("borsuk", "zbd_100"):
             missile = data["Weapons"]["Missile"]
             assert missile["Projectile"] == ("superbwarfare:javelin_missile" if name == "borsuk"

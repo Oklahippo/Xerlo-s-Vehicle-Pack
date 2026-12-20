@@ -134,67 +134,32 @@ public final class Client {
                 rotate(model, "driver_hatch", 0, 0, 88 * open);
                 rotate(model, "commander_hatch", 0, 0, -88 * open);
             } else if (vehicle.getType() == XvpMod.BORSUK.get()) {
+                Minecraft client = Minecraft.getInstance();
+                show(model, "pane_ramp", client.player == null || client.player.getVehicle() != vehicle
+                        || !client.options.getCameraType().isFirstPerson());
                 stores(model, "round", 2, vehicle.getAmmoCount("Missile"));
                 rotate(model, "ramp", 123 * open, 0, 0);
                 rotate(model, "driver_lid", 95 * open, 0, 0);
             }
         }
 
-        private static float travel(float time, float start, float end) {
-            float t = Mth.clamp((time - start) / (end - start), 0, 1);
-            return t * t * (3 - 2 * t);
-        }
-
         private static void animateComanche(Comanche vehicle, VehicleModelInstance model,
                                             float partialTick, float open) {
-            float t = vehicle.deployment(partialTick);
-            float bay = travel(t, .14f, .94f);
-            float gear = travel(t, 0, .65f);
-            float wheelDoors = 1 - travel(t, .67f, 1);
-            // The two end poses are flush. Only open the shutters for the lift.
-            float shutters = travel(t, 0, .13f) * (1 - travel(t, .85f, 1));
-            float lift = 1 - travel(t, .14f, .36f);
-            float slew = travel(t, .37f, .78f);
-            float aim = travel(t, .79f, 1);
-            rotate(model, "empennage", 0, 0, 9);
+            ComancheAnimation.apply(vehicle, model, partialTick, open);
             float rotor = Mth.lerp(partialTick, vehicle.getPropellerRotO(), vehicle.getPropellerRot());
             if (!vehicle.isWreck()) {
-                rotate(model, "main", 0, -rotor * Mth.RAD_TO_DEG, 0);
-                rotate(model, "tail", 6 * rotor * Mth.RAD_TO_DEG, 0, 0);
-            }
-            for (int sign : new int[]{-1, 1}) {
-                rotate(model, "bay" + sign, 0, 0, -sign * bay * 90);
-                rotate(model, "gear" + sign, -87 * gear, 0, sign * 65 * gear);
-                rotate(model, "fairing" + sign, 0, 0, -sign * 93 * wheelDoors);
-                rotate(model, "cover" + sign, 0, 0, sign * 86 * wheelDoors);
-                rotate(model, "fold" + sign, 0, 0, sign * 165 * wheelDoors);
-                rotate(model, "taildoors" + sign, 0, 0, -sign * 84 * wheelDoors);
-                rotate(model, "cradle" + sign, 0, 0, sign * 89 * shutters);
-            }
-            rotate(model, "tailgear", 91 * gear, 0, 0);
-            var turret = model.getBone("turret");
-            var barrel = model.getBone("barrel");
-            if (turret != null && barrel != null) {
-                turret.y += 7.12f * lift;
-            }
-            if (turret != null && barrel != null && aim < 1) {
-                float yaw = Mth.rotLerp(partialTick, vehicle.getTurretYRotO(), vehicle.getTurretYRot());
-                float pitch = -Mth.lerp(partialTick, vehicle.getTurretXRotO(), vehicle.getTurretXRot());
-                // A fixed direction through the stow arc avoids flipping when yaw crosses zero.
-                turret.rotation.rotationY((180 * (1 - slew) + Mth.wrapDegrees(yaw) * aim) * Mth.DEG_TO_RAD);
-                barrel.rotation.rotationX(pitch * aim * Mth.DEG_TO_RAD);
+                rotate(model, "main_rotor", 0, -rotor * Mth.RAD_TO_DEG, 0);
+                rotate(model, "fenestron", 4 * rotor * Mth.RAD_TO_DEG, 0, 0);
             }
             stores(model, "rocket", 38, vehicle.getAmmoCount("Rocket"));
             stores(model, "at", 6, vehicle.getAmmoCount("DriverMissile"));
-            stores(model, "air", 4, vehicle.getAmmoCount("AirMissile"));
+            stores(model, "air", 2, vehicle.getAmmoCount("AirMissile"));
             Minecraft client = Minecraft.getInstance();
             boolean outside = client.player == null || client.player.getVehicle() != vehicle
                     || !client.options.getCameraType().isFirstPerson();
-            show(model, "pane_base", outside);
-            show(model, "pane_move_frontdoor", outside);
-            show(model, "pane_move_backdoor", outside);
-            rotate(model, "frontdoor", 0, 0, -72 * open);
-            rotate(model, "backdoor", 0, 0, 72 * open);
+            show(model, "pane_03_clear_canopy", outside);
+            show(model, "pane_canopy_front_L", outside);
+            show(model, "pane_canopy_rear_L", outside);
         }
 
         private static void animateHelicopter(XvpVehicle vehicle, VehicleModelInstance model,
