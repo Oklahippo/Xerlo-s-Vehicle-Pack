@@ -29,10 +29,10 @@ final class Comanche extends XvpVehicle {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(BAY, (byte) 0);
-        builder.define(GUN, (byte) 0);
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        entityData.define(BAY, (byte) 0);
+        entityData.define(GUN, (byte) 0);
     }
 
     @Override

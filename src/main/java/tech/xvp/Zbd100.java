@@ -33,11 +33,11 @@ final class Zbd100 extends XvpVehicle {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(LID, (byte) 0);
-        builder.define(LEFT, (byte) 0);
-        builder.define(RIGHT, (byte) 0);
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        entityData.define(LID, (byte) 0);
+        entityData.define(LEFT, (byte) 0);
+        entityData.define(RIGHT, (byte) 0);
     }
 
     private boolean missileSelected() {

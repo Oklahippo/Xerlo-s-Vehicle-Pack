@@ -1,28 +1,54 @@
 plugins {
+    eclipse
     idea
-    id("java-library")
-    id("net.neoforged.moddev") version "2.0.80"
+    id("net.minecraftforge.gradle") version "6.0.54"
+    id("org.spongepowered.mixin") version "0.7.38"
+    id("org.parchmentmc.librarian.forgegradle") version "1.+"
+    id("org.jetbrains.kotlin.jvm") version "2.0.0"
 }
 
-version = "${project.property("mod_version")}-mc${project.property("minecraft_version")}"
+version = project.property("mod_version") as String
 group = "tech.xvp"
 
-base {
-    archivesName.set("XVP-NeoForge-sbw0.8.9.2")
+java {
+    toolchain.languageVersion.set(JavaLanguageVersion.of(17))
 }
 
-java {
-    toolchain.languageVersion.set(JavaLanguageVersion.of(21))
+minecraft {
+    mappings("parchment", "2023.08.13-1.20.1")
+    copyIdeResources.set(true)
+
+    runs {
+        all {
+            mods { create("xvp") { source(sourceSets.main.get()) } }
+            workingDirectory(project.file("run"))
+            property("forge.logging.markers", "REGISTRIES")
+            property("forge.logging.console.level", "info")
+            property("mixin.env.remapRefMap", "true")
+            property("mixin.env.refMapRemappingFile", "${projectDir}/build/createSrgToMcp/output.srg")
+            property("geckolib.disable_examples", "true")
+        }
+
+        create("client")
+        create("server") { args("nogui") }
+    }
 }
 
 repositories {
+    mavenLocal()
     maven { url = uri("https://maven.aliyun.com/repository/public") }
-    mavenCentral()
-
+    maven {
+        url = uri("https://maven.createmod.net")
+    }
     flatDir {
         dir("libs")
     }
-
+    maven {
+        url = uri("https://maven.theillusivec4.top/")
+        content {
+            includeGroup("top.theillusivec4.curios")
+        }
+    }
     maven {
         name = "GeckoLib"
         url = uri("https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/")
@@ -31,98 +57,49 @@ repositories {
             includeGroup("com.eliotlash.mclib")
         }
     }
-
+    maven {
+        url = uri("https://cursemaven.com")
+        content {
+            includeGroup("curse.maven")
+        }
+    }
     maven {
         name = "Kotlin for Forge"
         url = uri("https://thedarkcolour.github.io/KotlinForForge/")
-        content {
-            includeGroup("thedarkcolour")
-        }
     }
-
     maven {
-        url = uri("https://maven.theillusivec4.top/")
-        content {
-            includeGroup("top.theillusivec4.curios")
-        }
+        name = "MinecraftForge"
+        url = uri("https://maven.minecraftforge.net/")
     }
-}
-
-neoForge {
-    version = project.property("neo_version") as String
-
-    parchment {
-        mappingsVersion = project.property("parchment_mappings_version") as String
-        minecraftVersion = project.property("parchment_minecraft_version") as String
-    }
-
-    runs {
-        create("client") {
-            client()
-        }
-
-        create("server") {
-            server()
-            programArgument("--nogui")
-        }
-
-        configureEach {
-            systemProperty("forge.logging.markers", "REGISTRIES")
-            logLevel = org.slf4j.event.Level.DEBUG
-
-            // Enable enhanced class redefinition on compatible JetBrains runtimes.
-            jvmArguments.addAll(
-                "-XX:+IgnoreUnrecognizedVMOptions",
-                "-XX:+AllowEnhancedClassRedefinition"
-            )
-        }
-    }
-
-    mods {
-        create(project.property("mod_id") as String) {
-            sourceSet(sourceSets.main.get())
-        }
+    maven {
+        url = uri("https://maven.parchmentmc.org")
     }
 }
 
 dependencies {
-    // SBW provides the nested model and animation libraries at runtime.
-    compileOnly(files("libs/superbwarfare-0.8.9.2.jar"))
-    runtimeOnly(files("libs/superbwarfare-0.8.9.2.jar"))
+    minecraft("net.minecraftforge:forge:1.20.1-47.2.0")
+    compileOnly(files("libs/mae.jar"))
+    annotationProcessor("org.spongepowered:mixin:0.8.5:processor")
 
-    compileOnly(files("libs/sbm.jar", "libs/mae.jar"))
+    // SBW uses the Kotlin for Forge mod loader.
+    implementation("thedarkcolour:kotlinforforge:4.11.0")
+    // Local development classpath for bundled SBW libraries.
+    implementation(fg.deobf("top.theillusivec4.curios:curios-forge:5.14.1+1.20.1"))
+    implementation(fg.deobf("software.bernie.geckolib:geckolib-forge-1.20.1:4.4.9"))
+    implementation(fg.deobf("com.eliotlash.mclib:mclib:20"))
 
-    // Keep the development runtime aligned with the tested modpack.
-    compileOnly("software.bernie.geckolib:geckolib-neoforge-1.21.1:4.7.5")
-    runtimeOnly("software.bernie.geckolib:geckolib-neoforge-1.21.1:4.7.5")
-
-    compileOnly("thedarkcolour:kotlinforforge-neoforge:5.10.0")
-    runtimeOnly("thedarkcolour:kotlinforforge-neoforge:5.10.0")
-
-    compileOnly("top.theillusivec4.curios:curios-neoforge:9.2.0+1.21.1")
-    runtimeOnly("top.theillusivec4.curios:curios-neoforge:9.2.0+1.21.1")
+    implementation(fg.deobf("localmods:superbwarfare:0.8.9.2"))
+    implementation(fg.deobf("localmods:sbm:2.5.1"))
 }
+tasks.withType<JavaCompile>().configureEach { options.encoding = "UTF-8" }
 
-tasks.withType<JavaCompile> {
-    options.encoding = "UTF-8"
+tasks.processResources {
+    filteringCharset = "UTF-8"
+    val values = project.properties.filterKeys { it.startsWith("mod_") || it.endsWith("_version_range") }
+    inputs.properties(values)
+    filesMatching("META-INF/mods.toml") { expand(values) }
 }
-
-tasks.named<ProcessResources>("processResources") {
-    val props = mapOf(
-        "minecraft_version" to project.property("minecraft_version"),
-        "minecraft_version_range" to project.property("minecraft_version_range"),
-        "neo_version" to project.property("neo_version"),
-        "neo_version_range" to project.property("neo_version_range"),
-        "loader_version_range" to project.property("loader_version_range"),
-        "mod_id" to project.property("mod_id"),
-        "mod_name" to project.property("mod_name"),
-        "mod_license" to project.property("mod_license"),
-        "mod_version" to project.property("mod_version"),
-        "mod_authors" to project.property("mod_authors"),
-        "mod_description" to project.property("mod_description")
-    )
-    inputs.properties(props)
-    filesMatching("META-INF/neoforge.mods.toml") {
-        expand(props)
-    }
+tasks.jar {
+    archiveFileName.set("XVP-$version-mc1.20.1-Forge-sbw0.8.9.2.jar")
+    finalizedBy("reobfJar")
 }

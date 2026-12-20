@@ -66,8 +66,10 @@ def check(read):
             assert keys[f"entity.xvp.{name}"]
 
     for name, (seats, missiles) in VEHICLES.items():
-        recipe = load(f"data/xvp/recipe/{name}.json")
+        recipe = load(f"data/xvp/recipes/{name}.json")
         assert recipe["result"]["entity"] == f"xvp:{name}", name
+        assert all("#c:" not in item for item in recipe["inputs"]), name
+        assert any("#forge:storage_blocks/steel" in item for item in recipe["inputs"]), name
         data = load(f"data/xvp/sbw/vehicles/{name}.json")
         assert len(data["Seats"]) == seats, name
         for seat in data["Seats"]:
@@ -221,7 +223,13 @@ if __name__ == "__main__":
             assert jar.testzip() is None
             assert "tech/xvp/XvpMod.class" in jar.namelist()
             assert not any("Probe.class" in n for n in jar.namelist())
-            metadata = jar.read("META-INF/neoforge.mods.toml").decode()
+            metadata = jar.read("META-INF/mods.toml").decode()
             assert 'modId = "xvp"' in metadata and "${" not in metadata
             assert 'versionRange = "[0.8.9.2]"' in metadata
+            assert 'versionRange = "[1.20.1]"' in metadata and 'modId = "forge"' in metadata
+            assert "得罗载具包" in metadata
+            assert "META-INF/neoforge.mods.toml" not in jar.namelist()
+            assert json.loads(jar.read("pack.mcmeta"))["pack"]["pack_format"] == 15
+            assert all(int.from_bytes(jar.read(n)[6:8], "big") == 61
+                       for n in jar.namelist() if n.endswith(".class"))
             check(jar.read)

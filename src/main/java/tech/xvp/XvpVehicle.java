@@ -37,9 +37,9 @@ public class XvpVehicle extends VehicleEntity {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(SERVICING, false);
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        entityData.define(SERVICING, false);
     }
 
     @Override
@@ -90,11 +90,8 @@ public class XvpVehicle extends VehicleEntity {
                     continue;
                 }
                 for (var block : chunk.getBlockEntities().values()) {
-                    int radius = switch (block) {
-                        case CreativeChargingStationBlockEntity station -> creative;
-                        case ChargingStationBlockEntity station -> normal;
-                        default -> -1;
-                    };
+                    int radius = block instanceof CreativeChargingStationBlockEntity ? creative
+                            : block instanceof ChargingStationBlockEntity ? normal : -1;
                     if (radius >= 0 && !block.isRemoved()
                             && new AABB(block.getBlockPos()).inflate(radius).intersects(vehicle)) {
                         return true;

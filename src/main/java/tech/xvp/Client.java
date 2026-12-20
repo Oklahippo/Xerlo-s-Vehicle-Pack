@@ -14,12 +14,12 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.util.Mth;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.EventPriority;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.client.event.EntityRenderersEvent;
 
 import java.util.Comparator;
 import java.util.List;
@@ -30,7 +30,8 @@ public final class Client {
     private Client() {}
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void filterGroundLocks(ClientTickEvent.Post event) {
+    public static void filterGroundLocks(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
         var minecraft = Minecraft.getInstance();
         var player = minecraft.player;
         if (player == null || !(player.getVehicle() instanceof Zbd100 vehicle)
@@ -60,20 +61,23 @@ public final class Client {
         }
     }
 
-    @SubscribeEvent
-    public static void register(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(XvpMod.ZBD_100.get(), ctx -> new Tracks(ctx, Tracks.ZBD100));
-        var atlas = ResourceLocation.fromNamespaceAndPath(XvpMod.ID, "textures/bedrock/vehicle/zbd_100.png");
-        event.registerEntityRenderer(XvpMod.LOITERING.get(), ctx -> new BasicProjectileRenderer<LoiteringMunition>(ctx) {
-            @Override public ResourceLocation getTextureLocation(LoiteringMunition entity) { return atlas; }
-        });
-        event.registerEntityRenderer(XvpMod.DRONE.get(), ctx -> new BasicProjectileRenderer<HeavyDrone>(ctx) {
-            @Override public ResourceLocation getTextureLocation(HeavyDrone entity) { return atlas; }
-        });
-        event.registerEntityRenderer(XvpMod.RAH_66.get(), Moving::new);
-        event.registerEntityRenderer(XvpMod.MI_35M.get(), Moving::new);
-        event.registerEntityRenderer(XvpMod.BORSUK.get(), ctx -> new Tracks(ctx, Tracks.BORSUK));
-        event.registerEntityRenderer(XvpMod.KURGANETS.get(), ctx -> new Tracks(ctx, Tracks.KURGANETS));
+    @EventBusSubscriber(modid = XvpMod.ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+    public static final class Renderers {
+        @SubscribeEvent
+        public static void register(EntityRenderersEvent.RegisterRenderers event) {
+            event.registerEntityRenderer(XvpMod.ZBD_100.get(), ctx -> new Tracks(ctx, Tracks.ZBD100));
+            var atlas = new ResourceLocation(XvpMod.ID, "textures/bedrock/vehicle/zbd_100.png");
+            event.registerEntityRenderer(XvpMod.LOITERING.get(), ctx -> new BasicProjectileRenderer<LoiteringMunition>(ctx) {
+                @Override public ResourceLocation getTextureLocation(LoiteringMunition entity) { return atlas; }
+            });
+            event.registerEntityRenderer(XvpMod.DRONE.get(), ctx -> new BasicProjectileRenderer<HeavyDrone>(ctx) {
+                @Override public ResourceLocation getTextureLocation(HeavyDrone entity) { return atlas; }
+            });
+            event.registerEntityRenderer(XvpMod.RAH_66.get(), Moving::new);
+            event.registerEntityRenderer(XvpMod.MI_35M.get(), Moving::new);
+            event.registerEntityRenderer(XvpMod.BORSUK.get(), ctx -> new Tracks(ctx, Tracks.BORSUK));
+            event.registerEntityRenderer(XvpMod.KURGANETS.get(), ctx -> new Tracks(ctx, Tracks.KURGANETS));
+        }
     }
 
     /** Adds door and store animations after SBW applies its turret and recoil transforms. */
@@ -270,8 +274,8 @@ public final class Client {
 
         private static void alignLinks(List<BoneState> links) {
             if (links.isEmpty()) return;
-            float firstY = links.getFirst().y;
-            float firstZ = links.getFirst().z;
+            float firstY = links.get(0).y;
+            float firstZ = links.get(0).z;
             for (int index = 0; index < links.size(); index++) {
                 var link = links.get(index);
                 boolean last = index + 1 == links.size();

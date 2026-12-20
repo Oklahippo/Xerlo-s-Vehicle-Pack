@@ -1,13 +1,19 @@
 pluginManagement {
     repositories {
+        maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
+        maven { url = uri("https://maven.aliyun.com/repository/public") }
         gradlePluginPortal()
-        maven { url = uri("https://maven.neoforged.net/releases") }
+        maven {
+            name = "MinecraftForge"
+            url = uri("https://maven.minecraftforge.net/")
+        }
+        maven {
+            url = uri("https://maven.parchmentmc.org")
+        }
+    }
+    plugins {
+        id("org.jetbrains.kotlin.jvm") version "2.0.0"
     }
 }
 
-plugins {
-    id("org.gradle.toolchains.foojay-resolver-convention") version "0.8.0"
-}
-
-rootProject.name = "XVP"
-
+rootProject.name = "xvp"

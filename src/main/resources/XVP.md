@@ -1,6 +1,6 @@
-# Xerlo's Vehicle Pack · XVP · 得罗载具包 0.6.2-preview.2
+# Xerlo's Vehicle Pack · XVP · 得罗载具包 0.6.2
 
-Minecraft 1.21.1 · NeoForge · Superb Warfare 0.8.9.2
+Minecraft 1.20.1 · Forge · Superb Warfare 0.8.9.2
 
 项目与安装说明 / Project and installation guide
 https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack

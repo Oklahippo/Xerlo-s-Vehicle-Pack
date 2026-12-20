@@ -4,14 +4,13 @@ package tech.xvp;
 import com.atsuishio.superbwarfare.api.event.RegisterContainersEvent;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.minecraftforge.registries.RegistryObject;
+import net.minecraftforge.registries.DeferredRegister;
 
 /** Registers the vehicle types and their SBW creative inventory containers. */
 @Mod(XvpMod.ID)
@@ -20,14 +19,14 @@ public final class XvpMod {
     private static final DeferredRegister<EntityType<?>> TYPES =
             DeferredRegister.create(Registries.ENTITY_TYPE, ID);
 
-    static final DeferredHolder<EntityType<?>, EntityType<VehicleEntity>> KURGANETS =
+    static final RegistryObject<EntityType<VehicleEntity>> KURGANETS =
             vehicle("kurganets_25", 3.9f, 2.1f);
-    static final DeferredHolder<EntityType<?>, EntityType<VehicleEntity>> BORSUK =
+    static final RegistryObject<EntityType<VehicleEntity>> BORSUK =
             vehicle("borsuk", 3.4f, 2.13f);
-    static final DeferredHolder<EntityType<?>, EntityType<VehicleEntity>> MI_35M =
+    static final RegistryObject<EntityType<VehicleEntity>> MI_35M =
             vehicle("mi_35m", 3.3f, 3.8f);
 
-    static final DeferredHolder<EntityType<?>, EntityType<VehicleEntity>> RAH_66 =
+    static final RegistryObject<EntityType<VehicleEntity>> RAH_66 =
             TYPES.register("rah_66", () -> EntityType.Builder
                     .<VehicleEntity>of(Comanche::new, MobCategory.MISC)
                     .sized(2.6f, 3.2f)
@@ -36,32 +35,32 @@ public final class XvpMod {
                     .fireImmune()
                     .build(ID + ":rah_66"));
 
-    static final DeferredHolder<EntityType<?>, EntityType<VehicleEntity>> ZBD_100 =
+    static final RegistryObject<EntityType<VehicleEntity>> ZBD_100 =
             TYPES.register("zbd_100", () -> EntityType.Builder
                     .<VehicleEntity>of(Zbd100::new, MobCategory.MISC)
                     .sized(3.46f, 2.1f).setTrackingRange(512).setUpdateInterval(1)
                     .fireImmune().build(ID + ":zbd_100"));
 
-    static final DeferredHolder<EntityType<?>, EntityType<LoiteringMunition>> LOITERING =
+    static final RegistryObject<EntityType<LoiteringMunition>> LOITERING =
             TYPES.register("loitering_munition", () -> EntityType.Builder
                     .<LoiteringMunition>of(LoiteringMunition::new, MobCategory.MISC)
                     .sized(.22f, .22f).setTrackingRange(512).setUpdateInterval(1)
                     .fireImmune().build(ID + ":loitering_munition"));
 
-    static final DeferredHolder<EntityType<?>, EntityType<HeavyDrone>> DRONE =
+    static final RegistryObject<EntityType<HeavyDrone>> DRONE =
             TYPES.register("heavy_drone", () -> EntityType.Builder
                     .<HeavyDrone>of(HeavyDrone::new, MobCategory.MISC)
                     .sized(.55f, .3f).setTrackingRange(512).setUpdateInterval(1)
                     .fireImmune().build(ID + ":heavy_drone"));
 
-    public XvpMod(IEventBus bus) {
-        TYPES.addAlias(ResourceLocation.fromNamespaceAndPath(ID, "abd_100"), ZBD_100.getId());
+    public XvpMod() {
+        IEventBus bus = net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus();
         TYPES.register(bus);
         bus.addListener(XvpMod::setup);
     }
 
     /** The registry path must match the filename of both SBW vehicle definitions. */
-    private static DeferredHolder<EntityType<?>, EntityType<VehicleEntity>> vehicle(
+    private static RegistryObject<EntityType<VehicleEntity>> vehicle(
             String path, float width, float height) {
         return TYPES.register(path, () -> EntityType.Builder
                 .<VehicleEntity>of(XvpVehicle::new, MobCategory.MISC)

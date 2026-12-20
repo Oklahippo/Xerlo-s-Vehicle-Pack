@@ -1,14 +1,19 @@
 # Xerlo's Vehicle Pack · 得罗载具包 (XVP)
 
-[下载 / Download](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/releases/latest) · [更新记录 / Changelog](CHANGELOG.md) · [Blockbench 源文件 / Models](art/README.md)
+[下载 / Download](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/releases/tag/v0.6.2-mc1.20.1-forge) · [更新记录 / Changelog](CHANGELOG.md) · [Blockbench 源文件 / Models](art/README.md)
+
+| Minecraft | 分支 / Branch | 下载 / Release |
+| --- | --- | --- |
+| 1.20.1 · Forge · Java 17 | [mc/1.20.1-forge](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/tree/mc/1.20.1-forge) | [0.6.2](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/releases/tag/v0.6.2-mc1.20.1-forge) |
+| 1.21.1 · NeoForge · Java 21 | [mc/1.21.1-neoforge](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/tree/mc/1.21.1-neoforge) | [0.6.1](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/releases/tag/v0.6.1) |
 
 ## 安装 / Installation
 
-Minecraft **1.21.1** · **NeoForge** · Java **21** · [Superb Warfare **0.8.9.2**](https://github.com/Mercurows/SuperbWarfare)
+Minecraft **1.20.1** · **Forge 47.2.0+** · Java **17** · [Superb Warfare **0.8.9.2**](https://github.com/Mercurows/SuperbWarfare)
 
-先安装上述版本和 SBW 所需的依赖，包括 GeckoLib 和 Kotlin for Forge。把 XVP 的 JAR 放进 `mods`，客户端与服务端使用相同版本。
+安装 Kotlin for Forge 4.11.0 和 SBW 0.8.9.2 的 Forge 1.20.1 完整包（已含 GeckoLib）。把 XVP 的 JAR 放进 `mods`，客户端与服务端使用相同版本。
 
-Install the versions above and SBW’s dependencies, including GeckoLib and Kotlin for Forge. Put the same XVP JAR in the `mods` folder on both client and server.
+Install Kotlin for Forge 4.11.0 and the Forge 1.20.1 all-in-one build of SBW 0.8.9.2, which includes GeckoLib. Put the same XVP JAR in the `mods` folder on both client and server.
 
 ## 载具 / Vehicles
 
@@ -22,7 +27,7 @@ All vehicles have interiors. Doors open automatically when parked near a chargin
 | 库尔干人-25 / Kurganets-25 | 11 | 机炮安装在炮塔后半部，两侧各有两枚反坦克导弹。<br>The cannon sits toward the rear of the turret, with two anti-tank missiles on each side. |
 | 獾式 / Borsuk | 9 | 双联装长钉导弹，锁定后发射，无需持续瞄准。<br>The twin Spike launcher fires guided missiles that track the target after launch. |
 | ZBD100 坦克支援车 / ZBD100 Tank Support Vehicle | 6 | 1 号位控制 40 mm 埋头弹炮和同轴机枪。2–5 号位共用 6 枚垂发巡飞弹和 2 架无人机。<br>Seat 1 controls the 40 mm cannon and coaxial machine gun. Seats 2–5 share six vertical-launch munitions and two drones. |
-| RAH-66 科曼奇 / Comanche | 2 | 开发中 / Work in progress |
+| RAH-66 科曼奇 / Comanche | 2 | 驾驶员控制 38 发九头蛇，武器官控制机炮。两人共用 6 枚地狱火和 2 枚毒刺。<br>The pilot controls 38 Hydra rockets and the gunner controls the cannon. Both share six Hellfires and two Stingers. |
 
 ![米-35M / Mi-35M](docs/images/mi35m.png)
 ![库尔干人-25 / Kurganets-25](docs/images/kurganets-overview-hd.png)
@@ -39,6 +44,12 @@ All vehicles have interiors. Doors open automatically when parked near a chargin
 ![尾门 / Rear ramp](docs/images/zbd100-ramp-open.png)
 
 </details>
+
+## RAH-66
+
+任一人登机时弹舱打开，武器官入座后机炮展开。右键切换到机鼻视角，按住 **X** 锁定。起落架自动收放。
+
+Boarding opens the weapons bay. The cannon deploys when the gunner boards. Right-click for the nose sight and hold **X** to lock on. Landing gear operates automatically.
 
 ## ZBD100
 
@@ -62,9 +73,9 @@ In seats 2–5, right-click for the rooftop view. Select a weapon and hold **X**
 
 ## 计划 / Plans
 
-继续添加载具，计划支持 Minecraft 1.20.1 Forge 和 SBW 0.8.10。
+继续添加载具，计划支持 SBW 0.8.10。
 
-More vehicles, a Minecraft 1.20.1 Forge build and support for SBW 0.8.10 are planned.
+More vehicles and support for SBW 0.8.10 are planned.
 
 ## 署名与许可 / Credits and licenses
 
