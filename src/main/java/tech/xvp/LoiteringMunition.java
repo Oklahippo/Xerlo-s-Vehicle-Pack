@@ -1,41 +1,33 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package tech.xvp;
 
-import com.atsuishio.superbwarfare.entity.projectile.Agm65Entity;
+import com.atsuishio.superbwarfare.init.ModItems;
+import com.atsuishio.superbwarfare.init.ModSounds;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
-/** AGM-65 guidance with a vertical launch clearance phase and reduced cruise speed. */
-class LoiteringMunition extends Agm65Entity {
-    private static final int CLEARANCE_TICKS = 8;
-    private final double cruiseSpeed;
-
-    LoiteringMunition(EntityType<? extends Agm65Entity> type, Level level) {
-        this(type, level, 1.35);
-    }
-
-    protected LoiteringMunition(EntityType<? extends Agm65Entity> type, Level level, double cruiseSpeed) {
-        super(type, level);
-        this.cruiseSpeed = cruiseSpeed;
+final class LoiteringMunition extends VerticalLaunch {
+    LoiteringMunition(EntityType<? extends LoiteringMunition> type, Level level) {
+        super(type, level, 8, 1.35f);
     }
 
     @Override
-    public void shoot(double x, double y, double z, float velocity, float inaccuracy) {
-        super.shoot(0, 1, 0, velocity, 0);
+    Vec3 approach(Vec3 offset) {
+        double distance = offset.horizontalDistance();
+        Vec3 elevated = offset.add(0, Math.min(20, Math.max(0, distance - 10) * 1.5), 0);
+        return new Vec3(elevated.x, elevated.y * Math.max(1, distance / 10), elevated.z);
     }
 
     @Override
     public void tick() {
         super.tick();
-        if (tickCount <= CLEARANCE_TICKS) {
-            setDeltaMovement(0, 1, 0);
-        } else {
-            setDeltaMovement(getLookAngle().scale(cruiseSpeed));
-        }
+        if (isAlive()) mediumTrail();
     }
 
-    @Override
-    public float getCustomGravity() {
-        return tickCount <= CLEARANCE_TICKS ? 0 : super.getCustomGravity();
-    }
+    @Override public Item getDefaultItem() { return ModItems.MEDIUM_ANTI_GROUND_MISSILE.get(); }
+    @Override public SoundEvent getSound() { return ModSounds.ROCKET_FLY.get(); }
+    @Override public float getVolume() { return 0.7f; }
 }

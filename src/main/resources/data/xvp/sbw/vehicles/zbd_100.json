@@ -449,9 +449,9 @@
       "EmptyReloadTime": 200,
       "Projectile": "xvp:loitering_munition",
       "Name": "weapon.xvp.loitering_munition",
-      "Damage": 1200,
-      "ExplosionDamage": 195,
-      "ExplosionRadius": 12,
+      "Damage": 900,
+      "ExplosionDamage": 60,
+      "ExplosionRadius": 8,
       "AddShooterDeltaMovement": false,
       "Velocity": 1.35,
       "ProjectileLife": 900,
@@ -467,7 +467,7 @@
       },
       "AmmoType": [
         {
-          "Ammo": "superbwarfare:large_anti_ground_missile",
+          "Ammo": "superbwarfare:medium_anti_ground_missile",
           "ShouldUnload": false
         }
       ],
@@ -555,8 +555,8 @@
       "Projectile": "xvp:heavy_drone",
       "ProjectileLife": 1000,
       "RPM": 60,
-      "ExplosionDamage": 210,
-      "ExplosionRadius": 12,
+      "ExplosionDamage": 60,
+      "ExplosionRadius": 8,
       "Velocity": 0.65,
       "ShootPos": {
         "Transform": "Vehicle",
@@ -620,7 +620,7 @@
         "Locked": "superbwarfare:missile_locked"
       },
       "SoundRadius": 4,
-      "Damage": 1300,
+      "Damage": 1000,
       "AddShooterDeltaMovement": false
     }
   },

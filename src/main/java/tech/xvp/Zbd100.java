@@ -1,15 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package tech.xvp;
 
-import com.atsuishio.superbwarfare.data.vehicle.subdata.EngineType;
-import com.atsuishio.superbwarfare.data.vehicle.subdata.VehicleType;
-import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
-import com.atsuishio.superbwarfare.tools.SeekTool;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
@@ -55,15 +50,40 @@ final class Zbd100 extends XvpVehicle {
         if (!level().isClientSide) {
             int count = isWreck() ? 0 : getAmmoCount("SwarmDrone");
             advance(LID, !isWreck() && missileSelected(), LID_TICKS);
-            advance(LEFT, count >= 1, DEPLOY_TICKS);
-            advance(RIGHT, count >= 2, DEPLOY_TICKS);
+            var gun = getGunData("SwarmDrone");
+            int remaining = !isWreck() && gun != null && gun.reloading() ? gun.reload.time() - 1 : 0;
+            int incoming = remaining > 0 && remaining <= DEPLOY_TICKS && count < 2
+                    ? Math.min(2 - count, gun.countBackupAmmo(this)) : 0;
+            updateLift(LEFT, 1, count, incoming, remaining);
+            updateLift(RIGHT, 2, count, incoming, remaining);
         }
         lastLeft = left;
         lastRight = right;
         lastLid = lid;
-        left = entityData.get(LEFT);
-        right = entityData.get(RIGHT);
+        left = Math.abs(entityData.get(LEFT));
+        right = Math.abs(entityData.get(RIGHT));
+        if (tickCount == 1) {
+            lastLeft = left;
+            lastRight = right;
+        }
         lid = entityData.get(LID);
+    }
+
+    private void updateLift(EntityDataAccessor<Byte> key, int slot, int loaded, int incoming, int remaining) {
+        int pose;
+        if (slot <= loaded) {
+            pose = DEPLOY_TICKS;
+        } else if (slot <= loaded + incoming) {
+            pose = DEPLOY_TICKS - remaining;
+        } else {
+            pose = Math.min(0, 4 - Math.abs(entityData.get(key)));
+        }
+        entityData.set(key, (byte) pose);
+    }
+
+    boolean droneVisible(boolean rightSide) {
+        return !isWreck() && (getAmmoCount("SwarmDrone") >= (rightSide ? 2 : 1)
+                || entityData.get(rightSide ? RIGHT : LEFT) > 0);
     }
 
     private void advance(EntityDataAccessor<Byte> key, boolean opening, int end) {
@@ -80,21 +100,6 @@ final class Zbd100 extends XvpVehicle {
     }
 
     @Override
-    boolean guidedTarget(Entity target) {
-        if (!super.guidedTarget(target)) return false;
-        Entity root = target.getRootVehicle();
-        if (root instanceof VehicleEntity vehicle) {
-            VehicleType type = vehicle.getVehicleType();
-            EngineType engine = vehicle.computed().getEngineType();
-            if (type == VehicleType.HELICOPTER || type == VehicleType.AIRPLANE
-                    || type == VehicleType.DRONE || type == VehicleType.AIRSHIP
-                    || engine == EngineType.HELICOPTER || engine == EngineType.AIRCRAFT
-                    || engine == EngineType.AIRSHIP) return false;
-        }
-        return SeekTool.IN_HEIGHT_RANGE.test(root, 0.0, 2.0);
-    }
-
-    @Override
     protected boolean ready(LivingEntity user, String key) {
         if (user == null || key == null) return false;
         int seat = getSeatIndex(user);
@@ -102,7 +107,7 @@ final class Zbd100 extends XvpVehicle {
         if (seat == 0) return key.equals("Cannon") || key.equals("MachineGun");
         return switch (key) {
             case "Missile" -> entityData.get(LID) == LID_TICKS;
-            case "SwarmDrone" -> entityData.get(getAmmoCount(key) == 2 ? RIGHT : LEFT) == DEPLOY_TICKS;
+            case "SwarmDrone" -> getAmmoCount(key) > 0;
             default -> false;
         };
     }

@@ -2,6 +2,9 @@
 package tech.xvp;
 
 import java.util.UUID;
+import com.atsuishio.superbwarfare.data.vehicle.subdata.EngineType;
+import com.atsuishio.superbwarfare.data.vehicle.subdata.VehicleType;
+import com.atsuishio.superbwarfare.tools.SeekTool;
 import com.atsuishio.superbwarfare.entity.vehicle.TurretWreckEntity;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
@@ -106,18 +109,30 @@ public class XvpVehicle extends VehicleEntity {
         return true;
     }
 
+    boolean groundLockOnly() {
+        return this instanceof Zbd100 || this instanceof Kf51 || getType() == XvpMod.BORSUK.get();
+    }
+
     boolean requiresGuidedLock(String key) {
-        return this instanceof Zbd100 && ("Missile".equals(key) || "SwarmDrone".equals(key))
-                || getType() == XvpMod.BORSUK.get() && "Missile".equals(key);
+        return groundLockOnly() && "Missile".equals(key)
+                || this instanceof Zbd100 && "SwarmDrone".equals(key);
     }
 
     boolean guidedTarget(Entity target) {
         if (target == null || !target.isAlive() || target.getRootVehicle() == this
                 || target instanceof TurretWreckEntity || target.distanceToSqr(this) > 512 * 512) return false;
-        if (target.getRootVehicle() instanceof VehicleEntity vehicle && vehicle.getVehicleType() != null) {
+        Entity root = target.getRootVehicle();
+        if (root instanceof VehicleEntity vehicle) {
             if (vehicle.isWreck()) return false;
+            if (!groundLockOnly()) return true;
+            VehicleType type = vehicle.getVehicleType();
+            EngineType engine = vehicle.computed().getEngineType();
+            if (type == VehicleType.HELICOPTER || type == VehicleType.AIRPLANE
+                    || type == VehicleType.DRONE || type == VehicleType.AIRSHIP
+                    || engine == EngineType.HELICOPTER || engine == EngineType.AIRCRAFT
+                    || engine == EngineType.AIRSHIP) return false;
         }
-        return true;
+        return !groundLockOnly() || SeekTool.IN_HEIGHT_RANGE.test(root, 0.0, 2.0);
     }
 
     boolean validLock(String key, Entity target) {

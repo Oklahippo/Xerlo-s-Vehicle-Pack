@@ -1,5 +1,17 @@
 # 版本记录 / Changelog
 
+## [0.7.0 · MC 1.20.1 Forge](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/releases/tag/v0.7.0-mc1.20.1-forge)
+
+- 新增三人制 KF51 黑豹，自动装弹机动画与装填进度同步。
+- 科曼奇改用内置弹舱配置，保留 6 枚地狱火和机炮，修复座舱 HUD 透视。
+- 调整 ZBD100 无人机部署和巡飞弹轨迹，巡飞弹改用中型对地导弹。獾式和 KF51 的长钉仅锁定地面目标。
+- 全载具采用离线环境光遮蔽和共面着色，减少装甲表面的三角形色差。
+
+- Added the three-seat KF51 Panther with an autoloader animation tied to reload progress.
+- The Comanche now carries six internal Hellfires and a cannon. Fixed cockpit HUD transparency.
+- Revised ZBD100 drone deployment and flight paths. Loitering munitions now use medium air-to-ground missiles. Borsuk and KF51 Spikes lock ground targets only.
+- Baked ambient occlusion across the fleet and matched shading on adjacent coplanar panels.
+
 ## [0.6.2 · MC 1.20.1 Forge](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/releases/tag/v0.6.2-mc1.20.1-forge)
 
 - 首个 1.20.1 Forge 版本。五辆载具使用 SBW 0.8.9.2。科曼奇采用新模型，增加自动起落架、弹舱和机炮动画。更新米-35M、獾式玻璃和 ZBD100 军徽。

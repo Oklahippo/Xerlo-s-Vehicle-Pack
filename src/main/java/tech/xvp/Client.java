@@ -20,6 +20,8 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.RenderPlayerEvent;
+import org.lwjgl.glfw.GLFW;
 
 import java.util.Comparator;
 import java.util.List;
@@ -29,12 +31,28 @@ import java.util.List;
 public final class Client {
     private Client() {}
 
+    @SubscribeEvent
+    public static void fitPantherCrew(RenderPlayerEvent.Pre event) {
+        var player = event.getEntity();
+        if (!(player.getVehicle() instanceof Kf51 vehicle)) return;
+        float scale = vehicle.getSeatIndex(player) == 0 ? 0.69f : 0.76f;
+        event.getPoseStack().scale(scale, scale, scale);
+    }
+
+    static boolean panorama() {
+        var client = Minecraft.getInstance();
+        return client.screen == null && client.isWindowActive() && client.options.getCameraType().isFirstPerson()
+                && GLFW.glfwGetMouseButton(client.getWindow().getWindow(), GLFW.GLFW_MOUSE_BUTTON_RIGHT)
+                == GLFW.GLFW_PRESS;
+    }
+
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void filterGroundLocks(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         var minecraft = Minecraft.getInstance();
         var player = minecraft.player;
-        if (player == null || !(player.getVehicle() instanceof Zbd100 vehicle)
+        if (player == null || !(player.getVehicle() instanceof XvpVehicle vehicle)
+                || !vehicle.groundLockOnly()
                 || !vehicle.requiresGuidedLock(vehicle.getGunName(vehicle.getSeatIndex(player)))) return;
         var overlay = VehicleMainWeaponHudOverlay.INSTANCE;
         var candidates = overlay.getEntities();
@@ -66,6 +84,7 @@ public final class Client {
         @SubscribeEvent
         public static void register(EntityRenderersEvent.RegisterRenderers event) {
             event.registerEntityRenderer(XvpMod.ZBD_100.get(), ctx -> new Tracks(ctx, Tracks.ZBD100));
+            event.registerEntityRenderer(XvpMod.KF51.get(), ctx -> new Tracks(ctx, Tracks.KF51));
             var atlas = new ResourceLocation(XvpMod.ID, "textures/bedrock/vehicle/zbd_100.png");
             event.registerEntityRenderer(XvpMod.LOITERING.get(), ctx -> new BasicProjectileRenderer<LoiteringMunition>(ctx) {
                 @Override public ResourceLocation getTextureLocation(LoiteringMunition entity) { return atlas; }
@@ -74,6 +93,7 @@ public final class Client {
                 @Override public ResourceLocation getTextureLocation(HeavyDrone entity) { return atlas; }
             });
             event.registerEntityRenderer(XvpMod.RAH_66.get(), Moving::new);
+            event.registerEntityRenderer(XvpMod.COMANCHE_BEAST.get(), Moving::new);
             event.registerEntityRenderer(XvpMod.MI_35M.get(), Moving::new);
             event.registerEntityRenderer(XvpMod.BORSUK.get(), ctx -> new Tracks(ctx, Tracks.BORSUK));
             event.registerEntityRenderer(XvpMod.KURGANETS.get(), ctx -> new Tracks(ctx, Tracks.KURGANETS));
@@ -121,12 +141,19 @@ public final class Client {
                 return;
             }
             float open = vehicle.doorProgress(partialTick);
-            if (vehicle instanceof Zbd100 zbd) {
+            if (vehicle instanceof Kf51 panther) {
+                Kf51Animation.apply(panther, model, partialTick, open);
+                stores(model, "round", 4, vehicle.getAmmoCount("Missile"));
+                var player = Minecraft.getInstance().player;
+                if (player != null && player.getVehicle() == panther && panther.getSeatIndex(player) == 1
+                        && ClientEventHandler.zoomVehicle) {
+                    model.getBone("root").visible = false;
+                }
+            } else if (vehicle instanceof Zbd100 zbd) {
                 ZbdAnimation.apply(zbd, model, partialTick, open);
                 stores(model, "round", 6, zbd.getAmmoCount("Missile"));
-                int drones = zbd.getAmmoCount("SwarmDrone");
-                show(model, "drone_L", drones >= 1);
-                show(model, "drone_R", drones >= 2);
+                show(model, "drone_L", zbd.droneVisible(false));
+                show(model, "drone_R", zbd.droneVisible(true));
             } else if (vehicle instanceof Comanche comanche) {
                 animateComanche(comanche, model, partialTick, open);
             } else if (vehicle.getType() == XvpMod.MI_35M.get()) {
@@ -155,15 +182,19 @@ public final class Client {
                 rotate(model, "main_rotor", 0, -rotor * Mth.RAD_TO_DEG, 0);
                 rotate(model, "fenestron", 4 * rotor * Mth.RAD_TO_DEG, 0, 0);
             }
-            stores(model, "rocket", 38, vehicle.getAmmoCount("Rocket"));
+            if (vehicle.hasStubWings()) {
+                stores(model, "rocket", 38, vehicle.getAmmoCount("Rocket"));
+                stores(model, "air", 2, vehicle.getAmmoCount("AirMissile"));
+            }
             stores(model, "at", 6, vehicle.getAmmoCount("DriverMissile"));
-            stores(model, "air", 2, vehicle.getAmmoCount("AirMissile"));
             Minecraft client = Minecraft.getInstance();
             boolean outside = client.player == null || client.player.getVehicle() != vehicle
                     || !client.options.getCameraType().isFirstPerson();
             show(model, "pane_03_clear_canopy", outside);
             show(model, "pane_canopy_front_L", outside);
             show(model, "pane_canopy_rear_L", outside);
+            show(model, "hud_pilot", outside);
+            show(model, "hud_observer", outside);
         }
 
         private static void animateHelicopter(XvpVehicle vehicle, VehicleModelInstance model,
@@ -221,6 +252,13 @@ public final class Client {
             {-8, 99.24}, {-10.15, 96.92}, {-16.39, 84.3}, {-16.75, 82.05},
             {-16.75, 10.8}, {-16.37, 8.4}, {-10.11, -2.97}, {-8.05, -5.12},
             {-5.11, -5.91}, {-2.4, -5.2}, {-.48, -2.92}, {0, 0}
+        };
+        private static final double[][] KF51 = {
+            {0, 0}, {0, 101.68}, {-.64, 103.52}, {-2, 105.28}, {-3.92, 106.2},
+            {-6.08, 106.12}, {-8.08, 105.28}, {-9.6, 103.92}, {-16.5, 93.47},
+            {-17.58, 91.52}, {-18.1, 89.68}, {-18.24, 87.49}, {-18.24, 9.84},
+            {-17.64, 7.28}, {-16.46, 5.46}, {-9.94, -2.74}, {-8.16, -4.4},
+            {-6.24, -5.28}, {-4.32, -5.36}, {-2.4, -4.64}, {-.88, -3.12}, {0, 0}
         };
         private final double[][] path;
         private final double[] offsets;

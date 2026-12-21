@@ -2,6 +2,7 @@
 
 | 载具 / Vehicle | Blockbench 工程 / Project |
 | --- | --- |
+| KF51 Panther V4 | [KF51_Panther_v4.bbmodel](kf51/KF51_Panther_v4.bbmodel) |
 | Borsuk V7 | [borsuk.bbmodel](borsuk/borsuk.bbmodel) |
 | 米-35M V8 / Mi-35M V8 | [Mi-35M-Hybrid.bbmodel](mi_35m/Mi-35M-Hybrid.bbmodel) |
 | 库尔干人-25 V11 / Kurganets-25 V11 | [kurganets25.bbmodel](kurganets_25/kurganets25.bbmodel) |

@@ -1,4 +1,6 @@
 {
+  "entity.xvp.kf51": "莱茵金属 KF51 黑豹",
+  "weapon.xvp.kf51_130mm": "130 毫米尾翼稳定脱壳穿甲弹",
   "entity.xvp.kurganets_25": "库尔干人-25",
   "entity.xvp.borsuk": "Borsuk 獾式步兵战车",
   "entity.xvp.mi_35m": "米-35M",
@@ -10,6 +12,7 @@
   "weapon.xvp.mk44he": "Mk44 HE",
   "weapon.xvp.mk44gs": "Mk44 GS",
   "entity.xvp.rah_66": "RAH-66 科曼奇",
+  "entity.xvp.comanche_beast": "RAH-66 科曼奇（野兽）",
   "weapon.xvp.hellfire": "AGM-114 Hellfire %1$s",
   "weapon.xvp.stinger": "AIM-92 Stinger %1$s",
   "weapon.xvp.xm301": "XM301 20 mm %1$s",

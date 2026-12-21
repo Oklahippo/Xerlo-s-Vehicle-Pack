@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""Convert the RAH-66 Blockbench source using NumPy and JDK 21."""
+"""Convert the RAH-66 Blockbench source using NumPy, Pillow and JDK 17."""
 import base64
 import json
 import subprocess
@@ -8,6 +8,7 @@ from pathlib import Path
 
 import numpy as np
 from bedrock_parts import cube, mesh, pivot, save
+from bake_vehicle_light import BASELINE, bake
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "src/main/resources/assets/xvp"
@@ -84,7 +85,9 @@ def walk(node, parent):
             continue
         e = elements[child]
         material, = {f["texture"] for f in e["faces"].values()}
-        if e["type"] == "mesh":
+        if e["name"] == "combiner":
+            bones.append(dict(name="move_hud_" + key, parent=name, pivot=pivot(e["origin"]), cubes=[cube(e)]))
+        elif e["type"] == "mesh":
             mesh(pane if material else bone, e, 1024, 512, material * 512)
         else:
             assert material == 0
@@ -98,7 +101,7 @@ hardpoints()
 walk(source["outliner"][0], "root")
 description = dict(identifier="geometry.rah_66", texture_width=1024, texture_height=512,
                    visible_bounds_width=18, visible_bounds_height=8, visible_bounds_offset=[0, 2, 0])
-save(ASSETS / "models/bedrock/vehicle/rah_66.geo.json",
+save(BASELINE / "models/bedrock/vehicle/rah_66.geo.json",
      {"format_version": "1.12.0", "minecraft:geometry": [dict(description=description, bones=bones)]})
 save(ASSETS / "poses/rah_66.json", tracks)
 with tempfile.TemporaryDirectory() as tmp:
@@ -108,14 +111,24 @@ with tempfile.TemporaryDirectory() as tmp:
         path.write_bytes(base64.b64decode(texture["source"].split(",")[1]))
         layers.append(path)
     subprocess.run(["java", ROOT / "tools/ComancheAtlas.java", *layers,
-                    ASSETS / "textures/bedrock/vehicle/rah_66.png"], check=True)
+                    BASELINE / "textures/bedrock/vehicle/rah_66.png"], check=True)
+for variant in ("rah_66", "comanche_beast"):
+    bake(variant, BASELINE, ASSETS)
 
-definition = ROOT / "src/main/resources/data/xvp/sbw/vehicles/rah_66.json"
+definition = ROOT / "src/main/resources/data/xvp/sbw/vehicles/comanche_beast.json"
 data = json.loads(definition.read_bytes())
 for key, points in weapons.items():
     weapon = data["Weapons"][key]
     weapon["Magazine"] = len(points)
     weapon["ShootPos"]["Positions"] = points
     weapon["ShootPos"]["ShootPositionForHud"] = [0, 1.2, 5.34]
+definition.write_text(json.dumps(data, ensure_ascii=False, indent=2) + chr(10), encoding="utf8")
+definition = definition.with_name("rah_66.json")
+for key in ("Rocket", "AirMissile"):
+    del data["Weapons"][key]
+for seat in data["Seats"]:
+    seat["Weapons"] = [key for key in seat["Weapons"] if key in data["Weapons"]]
+wing, = [box for box in data["OBB"] if box["Size"][0] == 2.565]
+data["OBB"].remove(wing)
 definition.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf8")
 
