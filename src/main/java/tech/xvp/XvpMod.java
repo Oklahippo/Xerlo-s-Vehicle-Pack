@@ -27,20 +27,30 @@ public final class XvpMod {
     static final DeferredHolder<EntityType<?>, EntityType<VehicleEntity>> MI_35M =
             vehicle("mi_35m", 3.3f, 3.8f);
 
-    static final DeferredHolder<EntityType<?>, EntityType<VehicleEntity>> RAH_66 =
-            TYPES.register("rah_66", () -> EntityType.Builder
+    static final DeferredHolder<EntityType<?>, EntityType<VehicleEntity>> RAH_66 = comanche("rah_66");
+    static final DeferredHolder<EntityType<?>, EntityType<VehicleEntity>> COMANCHE_BEAST = comanche("comanche_beast");
+
+    private static DeferredHolder<EntityType<?>, EntityType<VehicleEntity>> comanche(String path) {
+        return TYPES.register(path, () -> EntityType.Builder
                     .<VehicleEntity>of(Comanche::new, MobCategory.MISC)
                     .sized(2.6f, 3.2f)
                     .setTrackingRange(512)
                     .setUpdateInterval(1)
                     .fireImmune()
-                    .build(ID + ":rah_66"));
+                    .build(ID + ":" + path));
+    }
 
     static final DeferredHolder<EntityType<?>, EntityType<VehicleEntity>> ZBD_100 =
             TYPES.register("zbd_100", () -> EntityType.Builder
                     .<VehicleEntity>of(Zbd100::new, MobCategory.MISC)
                     .sized(3.46f, 2.1f).setTrackingRange(512).setUpdateInterval(1)
                     .fireImmune().build(ID + ":zbd_100"));
+
+    static final DeferredHolder<EntityType<?>, EntityType<VehicleEntity>> KF51 =
+            TYPES.register("kf51", () -> EntityType.Builder
+                    .<VehicleEntity>of(Kf51::new, MobCategory.MISC)
+                    .sized(3.7f, 2.5f).setTrackingRange(512).setUpdateInterval(1)
+                    .fireImmune().build(ID + ":kf51"));
 
     static final DeferredHolder<EntityType<?>, EntityType<LoiteringMunition>> LOITERING =
             TYPES.register("loitering_munition", () -> EntityType.Builder
@@ -81,6 +91,7 @@ public final class XvpMod {
             containers.add(MI_35M);
             containers.add(RAH_66);
             containers.add(ZBD_100);
+            containers.add(KF51);
         });
     }
 }

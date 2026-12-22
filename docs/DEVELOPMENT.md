@@ -40,7 +40,7 @@
 ```sh
 python tools/check_assets.py
 ./gradlew clean build
-python tools/check_assets.py build/libs/XVP-NeoForge-sbw0.8.9.2-0.6.1-mc1.21.1.jar
+python tools/check_assets.py build/libs/XVP-0.7.0-mc1.21.1-NeoForge-sbw0.8.9.2.jar
 ./gradlew runClient
 ```
 
@@ -51,6 +51,12 @@ Windows 使用 `gradlew.bat`，按实际版本更换 JAR 文件名。首次运�
 - 普通与创造充电站各测一次，观察中途移动、重新停车、满电和空架重装。
 - 检查日志中的资源错误，保存并重新进入世界。多人同步变更另测独立服务端与两个客户端。
 - 发布前检查 `git diff --check`、版本号和许可证。平台分支经审查后合入 main。让 `release/mc<version>-<loader>/X.Y.Z` 和 `vX.Y.Z-mc<version>-<loader>` 指向同一发布提交。上传 JAR 到 GitHub Release，核对 SHA-256。更新本页、版本记录及测试缺口。
+
+## 0.7.0 · NeoForge
+
+单独新增一台载具默认递增末位版本号（0.7.0 → 0.7.1），同一内容跨平台沿用相同版本号。
+
+JDK 21、NeoForge 21.1.228、SBW 0.8.9.2：离线干净构建、源资源和 JAR 校验通过。与 Forge 0.7.0 对照 42 个资源文件，配方使用 recipe 和 #c 标签。未进行游戏内或多人测试。
 
 ## 0.6.1 验证记录
 

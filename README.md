@@ -1,15 +1,11 @@
 # Xerlo's Vehicle Pack · 得罗载具包 (XVP)
 
-[下载 / Download](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/releases/tag/v0.6.1) · [更新记录 / Changelog](CHANGELOG.md) · [Blockbench 源文件 / Models](art/README.md)
+[下载 / Download](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/releases/tag/v0.7.0-mc1.21.1-neoforge) · [更新记录 / Changelog](CHANGELOG.md) · [Blockbench 源文件 / Models](art/README.md)
 
 | Minecraft | 分支 / Branch | 下载 / Release |
 | --- | --- | --- |
-| 1.20.1 · Forge · Java 17 | [mc/1.20.1-forge](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/tree/mc/1.20.1-forge) | [0.6.2](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/releases/tag/v0.6.2-mc1.20.1-forge) |
-| 1.21.1 · NeoForge · Java 21 | [mc/1.21.1-neoforge](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/tree/mc/1.21.1-neoforge) | [0.6.1](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/releases/tag/v0.6.1) |
-
-本分支含未发布的科曼奇预览。1.21.1 正式版仍为 0.6.1。
-
-This branch includes an unreleased Comanche preview. The stable 1.21.1 build is 0.6.1.
+| 1.20.1 · Forge · Java 17 | [mc/1.20.1-forge](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/tree/mc/1.20.1-forge) | [0.7.0](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/releases/tag/v0.7.0-mc1.20.1-forge) |
+| 1.21.1 · NeoForge · Java 21 | [mc/1.21.1-neoforge](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/tree/mc/1.21.1-neoforge) | [0.7.0](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/releases/tag/v0.7.0-mc1.21.1-neoforge) |
 
 ## 安装 / Installation
 
@@ -27,11 +23,12 @@ All vehicles have interiors. Doors open automatically when parked near a chargin
 
 | 载具 / Vehicle | 座位 / Seats | 武器与操作 / Weapons and controls |
 | --- | ---: | --- |
+| KF51 黑豹 / Panther | 3 | 驾驶员控制 130 mm 主炮、同轴机枪和四枚长钉。炮手操作 12.7 mm 武器站。车长按住右键使用周视镜。<br>The driver controls the 130 mm gun, coaxial MG and four Spikes. The gunner operates the 12.7 mm remote station. The commander holds right-click for the panoramic sight. |
 | 米-35M / Mi-35M | 10 | 驾驶员使用火箭弹，武器官控制机炮，两人共用 8 枚导弹。<br>The pilot fires rockets and the gunner controls the cannon. They share eight missiles. |
 | 库尔干人-25 / Kurganets-25 | 11 | 机炮安装在炮塔后半部，两侧各有两枚反坦克导弹。<br>The cannon sits toward the rear of the turret, with two anti-tank missiles on each side. |
 | 獾式 / Borsuk | 9 | 双联装长钉导弹，锁定后发射，无需持续瞄准。<br>The twin Spike launcher fires guided missiles that track the target after launch. |
 | ZBD100 坦克支援车 / ZBD100 Tank Support Vehicle | 6 | 1 号位控制 40 mm 埋头弹炮和同轴机枪。2–5 号位共用 6 枚垂发巡飞弹和 2 架无人机。<br>Seat 1 controls the 40 mm cannon and coaxial machine gun. Seats 2–5 share six vertical-launch munitions and two drones. |
-| RAH-66 科曼奇 / Comanche | 2 | 开发中 / Work in progress |
+| RAH-66 科曼奇 / Comanche | 2 | 两席共用内置弹舱的 6 枚地狱火，武器官控制机炮。<br>Both seats share six internal Hellfires. The gunner controls the cannon. |
 
 ![米-35M / Mi-35M](docs/images/mi35m.png)
 ![库尔干人-25 / Kurganets-25](docs/images/kurganets-overview-hd.png)
@@ -48,6 +45,12 @@ All vehicles have interiors. Doors open automatically when parked near a chargin
 ![尾门 / Rear ramp](docs/images/zbd100-ramp-open.png)
 
 </details>
+
+## RAH-66
+
+任一人登机时弹舱打开，武器官入座后机炮展开。右键切换到机鼻视角，按住 **X** 锁定。起落架自动收放。
+
+Boarding opens the weapons bay. The cannon deploys when the gunner boards. Right-click for the nose sight and hold **X** to lock on. Landing gear operates automatically.
 
 ## ZBD100
 
@@ -67,6 +70,7 @@ In seats 2–5, right-click for the rooftop view. Select a weapon and hold **X**
 /summon xvp:borsuk ~ ~1 ~
 /summon xvp:zbd_100 ~ ~1 ~
 /summon xvp:rah_66 ~ ~1 ~
+/summon xvp:kf51 ~ ~1 ~
 ~~~
 
 ## 计划 / Plans

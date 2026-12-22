@@ -2,6 +2,7 @@
 
 | 载具 / Vehicle | Blockbench 工程 / Project |
 | --- | --- |
+| KF51 Panther V4 | [KF51_Panther_v4.bbmodel](kf51/KF51_Panther_v4.bbmodel) |
 | Borsuk V7 | [borsuk.bbmodel](borsuk/borsuk.bbmodel) |
 | 米-35M V8 / Mi-35M V8 | [Mi-35M-Hybrid.bbmodel](mi_35m/Mi-35M-Hybrid.bbmodel) |
 | 库尔干人-25 V11 / Kurganets-25 V11 | [kurganets25.bbmodel](kurganets_25/kurganets25.bbmodel) |
@@ -66,8 +67,8 @@ Original XVP artwork is licensed under [CC BY-NC 4.0](../ART-LICENSE.md). For no
 | 半载 / Half | ![1](../docs/images/half-b.png) | ![4](../docs/images/half-m.png) |
 | 空载 / Empty | ![0](../docs/images/empty-b.png) | ![0](../docs/images/rails.png) |
 
-## RAH-66 · 本地测试 / Local preview
+## RAH-66 · Forge 1.20.1
 
-使用 JDK 21 和 NumPy，在项目根目录执行 `python tools/build_comanche.py`。脚本读取 [Blockbench 工程](rah_66/RAH-66_Comanche.bbmodel)，把机身与舱盖两张 512 × 512 贴图拼成一张 1024 × 512 的运行时图集，导出骨骼、关键帧与挂点。执行 `python tools/check_assets.py` 复核。机炮的层级为 `move_gun_lift → turret → barrel`，保留原始旋转中心。
+使用 JDK 17 和 NumPy，在项目根目录执行 `python tools/build_comanche.py`。脚本读取 [Blockbench 工程](rah_66/RAH-66_Comanche.bbmodel)，把机身与舱盖两张 512 × 512 贴图拼成一张 1024 × 512 的运行时图集，导出骨骼、关键帧与挂点。执行 `python tools/check_assets.py` 复核。机炮的层级为 `move_gun_lift → turret → barrel`，保留原始旋转中心。
 
-Run `python tools/build_comanche.py` with NumPy and JDK 21, then `python tools/check_assets.py`. The converter packs the two textures into one atlas and exports geometry, keyframes and launch positions. Keep each missile and rocket in its original group. The moving rack stays attached to the bay door when a missile is fired.
+Run `python tools/build_comanche.py` with NumPy and JDK 17, then `python tools/check_assets.py`. The converter packs the two textures into one atlas and exports geometry, keyframes and launch positions. Keep each missile and rocket in its original group. The moving rack stays attached to the bay door when a missile is fired.

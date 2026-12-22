@@ -1,4 +1,6 @@
 {
+  "entity.xvp.kf51": "Rheinmetall KF51 Panther",
+  "weapon.xvp.kf51_130mm": "130 mm APFSDS",
   "entity.xvp.kurganets_25": "Kurganets-25",
   "entity.xvp.borsuk": "Borsuk IFV",
   "entity.xvp.mi_35m": "Mi-35M",
@@ -9,7 +11,8 @@
   "weapon.xvp.gsh23he": "GSh-23L HE",
   "weapon.xvp.mk44he": "Mk44 HE",
   "weapon.xvp.mk44gs": "Mk44 GS",
-  "entity.xvp.rah_66": "RAH-66 Comanche (WIP)",
+  "entity.xvp.rah_66": "RAH-66 Comanche",
+  "entity.xvp.comanche_beast": "RAH-66 Comanche Beast",
   "weapon.xvp.hellfire": "AGM-114 Hellfire %1$s",
   "weapon.xvp.stinger": "AIM-92 Stinger %1$s",
   "weapon.xvp.xm301": "XM301 20 mm %1$s",

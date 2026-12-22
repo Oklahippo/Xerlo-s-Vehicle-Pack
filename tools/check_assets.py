@@ -7,8 +7,9 @@ import sys
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
-VEHICLES = {"kurganets_25": (11, 4), "borsuk": (9, 2), "mi_35m": (10, 8), "rah_66": (2, 6), "zbd_100": (6, 6)}
-WHEELS = {"kurganets_25": 9, "borsuk": 8, "zbd_100": 8}
+VEHICLES = {"kurganets_25": (11, 4), "borsuk": (9, 2), "mi_35m": (10, 8), "rah_66": (2, 6), "zbd_100": (6, 6), "kf51": (3, 4)}
+VEHICLES["comanche_beast"] = (2, 6)
+WHEELS = {"kurganets_25": 9, "borsuk": 8, "zbd_100": 8, "kf51": 9}
 
 
 def check_geometry(name, bones):
@@ -51,9 +52,10 @@ def check_tracks(name, bones):
         assert belt["size"][2] == 6 and cleat["size"][2] < 6
         for cube in (belt, cleat):
             assert math.isclose(cube["origin"][2] + cube["size"][2] / 2, first["pivot"][2])
-        for index in range(WHEELS[name]):
+        for index in range(WHEELS.get(name, 0)):
             wheel = bones[f"wheel{side}{index}"]
-            assert wheel["poly_mesh"]["polys"] and not wheel.get("cubes")
+            assert wheel["poly_mesh"]["polys"]
+            assert bool(wheel.get("cubes")) == (name == "kf51")
 
 
 def check(read):
@@ -66,8 +68,19 @@ def check(read):
             assert keys[f"entity.xvp.{name}"]
 
     for name, (seats, missiles) in VEHICLES.items():
-        recipe = load(f"data/xvp/recipe/{name}.json")
-        assert recipe["result"]["entity"] == f"xvp:{name}", name
+        recipe_path = f"data/xvp/recipe/{name}.json"
+        if name == "comanche_beast":
+            try:
+                read(recipe_path)
+            except (FileNotFoundError, KeyError):
+                pass
+            else:
+                raise AssertionError(recipe_path)
+        else:
+            recipe = load(recipe_path)
+            assert recipe["result"]["entity"] == f"xvp:{name}", name
+            assert all("#forge:" not in item for item in recipe["inputs"]), name
+            assert any("#c:storage_blocks/steel" in item for item in recipe["inputs"]), name
         data = load(f"data/xvp/sbw/vehicles/{name}.json")
         assert len(data["Seats"]) == seats, name
         for seat in data["Seats"]:
@@ -95,7 +108,15 @@ def check(read):
             for index in range(count):
                 assert f"move_{prefix}{index}" in bones, (name, prefix, index)
 
-        if name == "rah_66":
+        if name in ("rah_66", "comanche_beast"):
+            winged = name == "comanche_beast"
+            assert ("06_stub_wings" in bones) == winged
+            assert any(box["Size"][0] == 2.565 for box in data["OBB"]) == winged
+            for crew in ("pilot", "observer"):
+                assert bones["move_hud_" + crew]["parent"] == crew
+            if not winged:
+                assert not any(key.startswith(("move_rocket", "move_air", "M261_", "ATAS_", "loadout_")) for key in bones)
+                assert set(data["Weapons"]) == {"DriverMissile", "Cannon"}
             tracks = load("assets/xvp/poses/rah_66.json")
             durations = {"gear_open": 48, "bay_open": 32, "canopy_open": 27, "cannon_deploy": 48}
             assert {t["action"] for t in tracks} == set(durations)
@@ -113,11 +134,14 @@ def check(read):
                 assert pane["parent"] == (key if key.startswith("03") else "move_" + key)
                 assert all(u >= .5 for u, v in pane["poly_mesh"]["uvs"])
             for seat, primary in zip(data["Seats"], ("Rocket", "Cannon")):
-                assert seat["Weapons"] == [primary, "DriverMissile", "AirMissile"]
+                expected = [primary, "DriverMissile", "AirMissile"] if winged else (["Cannon"] if primary == "Cannon" else []) + ["DriverMissile"]
+                assert seat["Weapons"] == expected
                 assert seat["CameraPos"]["ZoomPosition"][2] > 83.44 / 16
             assert data["Seats"][0]["CameraPos"]["ZoomPosition"] == data["Seats"][1]["CameraPos"]["ZoomPosition"]
             for weapon, prefix, count in (("DriverMissile", "at", missiles), ("AirMissile", "air", 2),
                                           ("Rocket", "rocket", 38)):
+                if not winged and weapon != "DriverMissile":
+                    continue
                 stores(weapon, prefix, count)
                 spec = data["Weapons"][weapon]
                 if prefix != "rocket":
@@ -156,6 +180,30 @@ def check(read):
         else:
             stores("Missile", "round", missiles)
             check_tracks(name, bones)
+        if name == "kf51":
+            for weapon in ("Cannon", "MachineGun", "PassengerMachineGun"):
+                assert data["Weapons"][weapon]["Crosshair"] == "@VehicleCommonGunDynamic"
+            assert [seat.get("Weapons", []) for seat in data["Seats"]] == [
+                ["Cannon", "MachineGun", "Missile"], ["PassengerMachineGun"], []]
+            sight = data["Seats"][0]["CameraPos"]
+            assert sight["Position"] == sight["ZoomPosition"]
+            assert bones["passengerWeaponStationPitch"]["parent"] == "passengerWeaponStationYaw"
+            assert bones["barrel"]["parent"] == "turret"
+            for index in range(4):
+                missile = bones[f"move_round{index}"]
+                assert missile["parent"] == "move_launcher" and missile["cubes"] and missile["poly_mesh"]
+            reference = load("data/xvp/sbw/vehicles/borsuk.json")["Weapons"]["Missile"]
+            for key, value in reference.items():
+                if key not in ("Magazine", "ShootPos"):
+                    assert data["Weapons"]["Missile"][key] == value, key
+            durations = {"reload": data["Weapons"]["Cannon"]["EmptyReloadTime"],
+                         "launcher_deploy": 36, "hatches_open": 30}
+            poses = load("assets/xvp/poses/kf51.json")
+            assert len(poses) == 10
+            for track in poses:
+                assert track["bone"] in bones
+                assert track["frames"][-1][0] == durations[track["action"]]
+                assert all(end[0] > start[0] for start, end in zip(track["frames"], track["frames"][1:]))
         if name == "borsuk":
             pane = bones["move_pane_ramp"]
             assert pane["parent"] == "move_ramp"
@@ -167,7 +215,7 @@ def check(read):
             for key in (["Missile"] if name == "borsuk" else ["Missile", "SwarmDrone"]):
                 seek = data["Weapons"][key]["SeekWeaponInfo"]
                 assert seek["OnlyLockEntity"] and not seek["CanGuidedByRadar"]
-                assert seek["MaxTargetHeight"] == (2 if name == "zbd_100" else 114514)
+                assert seek["MaxTargetHeight"] == 2
         if name == "zbd_100":
             for side, outward in (("L", "west"), ("R", "east")):
                 plates = bones["skirts_" + side]["cubes"]
@@ -182,6 +230,11 @@ def check(read):
                 assert view["Position"][1] < 1.84 and view["ZoomPosition"][1] > 3.5
             drone = data["Weapons"]["SwarmDrone"]
             assert drone["Magazine"] == 2 and drone["AmmoType"][0]["Ammo"] == "superbwarfare:swarm_drone"
+            assert missile["AmmoType"][0]["Ammo"] == "superbwarfare:medium_anti_ground_missile"
+            assert 600 < missile["Damage"] < drone["Damage"] < 1100
+            assert drone["EmptyReloadTime"] >= 109 + 28
+            for weapon in (missile, drone):
+                assert (weapon["ExplosionDamage"], weapon["ExplosionRadius"]) == (60, 8)
             assert bones["barrel"]["parent"] == "turret"
             assert missile["ShootPos"]["Directions"] == [[0, 1, 0]]
             for weapon, suffixes in ((missile, [f"round{i}" for i in range(6)]),
@@ -224,4 +277,9 @@ if __name__ == "__main__":
             metadata = jar.read("META-INF/neoforge.mods.toml").decode()
             assert 'modId = "xvp"' in metadata and "${" not in metadata
             assert 'versionRange = "[0.8.9.2]"' in metadata
+            assert 'versionRange = "[1.21.1]"' in metadata and 'modId = "neoforge"' in metadata
+            assert "得罗载具包" in metadata
+            assert "META-INF/mods.toml" not in jar.namelist()
+            assert all(int.from_bytes(jar.read(n)[6:8], "big") == 65
+                       for n in jar.namelist() if n.endswith(".class"))
             check(jar.read)

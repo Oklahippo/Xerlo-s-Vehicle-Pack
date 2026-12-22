@@ -126,3 +126,7 @@ tasks.named<ProcessResources>("processResources") {
         expand(props)
     }
 }
+
+tasks.jar {
+    archiveFileName.set("XVP-$version-NeoForge-sbw0.8.9.2.jar")
+}

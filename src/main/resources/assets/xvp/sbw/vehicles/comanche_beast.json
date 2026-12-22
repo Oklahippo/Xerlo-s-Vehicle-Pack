@@ -1,0 +1,6 @@
+{
+  "Models": [{
+    "Model": "xvp:models/bedrock/vehicle/comanche_beast.geo.json",
+    "Texture": "xvp:textures/bedrock/vehicle/comanche_beast.png"
+  }]
+}

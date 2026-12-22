@@ -1,5 +1,10 @@
 # 版本记录 / Changelog
 
+## [0.7.0 · MC 1.21.1 NeoForge](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/releases/tag/v0.7.0-mc1.21.1-neoforge)
+
+- 与 1.20.1 Forge 版同步：新增 KF51 和科曼奇，更新全车烘焙、ZBD100 无人机部署及地面目标锁定。
+- Matches Forge 0.7.0: adds the KF51 and Comanche, updates baked shading, ZBD100 drone deployment and ground targeting.
+
 ## [0.6.1](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/releases/tag/v0.6.1)
 
 - 更正 ZBD100 名称，旧实体 ID `xvp:abd_100` 可通过别名加载。增加独立八一标识，修复车底、甲板穿模和库尔干人的格栅、侧甲与履带挡板。

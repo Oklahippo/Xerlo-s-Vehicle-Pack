@@ -95,18 +95,6 @@
         0.34
       ],
       "Part": "Turret"
-    },
-    {
-      "Position": [
-        0,
-        1.827,
-        0
-      ],
-      "Size": [
-        2.565,
-        0.11,
-        0.504
-      ]
     }
   ],
   "PassengerRenderScale": 0.75,
@@ -148,9 +136,7 @@
       },
       "CanRotateHead": false,
       "Weapons": [
-        "Rocket",
-        "DriverMissile",
-        "AirMissile"
+        "DriverMissile"
       ],
       "DismountInfo": {
         "Transform": "Vehicle",
@@ -197,8 +183,7 @@
       "MaxYaw": 110,
       "Weapons": [
         "Cannon",
-        "DriverMissile",
-        "AirMissile"
+        "DriverMissile"
       ],
       "DismountInfo": {
         "Transform": "Vehicle",
@@ -270,247 +255,6 @@
           "Barrel"
         ]
       }
-    },
-    "Rocket": {
-      "AmmoType": "superbwarfare:small_rocket",
-      "Icon": "superbwarfare:textures/overlay/vehicle/weapon/icons/small_rocket.png",
-      "DefaultZoom": 2,
-      "DefaultFireMode": "Auto",
-      "AvailableFireModes": "Auto",
-      "Magazine": 38,
-      "EmptyReloadTime": 200,
-      "Projectile": "superbwarfare:small_rocket",
-      "Spread": 0.25,
-      "Name": "weapon.superbwarfare.70mm_rocket",
-      "RPM": 450,
-      "Damage": 85,
-      "ExplosionDamage": 42,
-      "ExplosionRadius": 6,
-      "Gravity": 0.02,
-      "Velocity": 9,
-      "ProjectileLife": 60,
-      "ShootPos": {
-        "Transform": "Vehicle",
-        "ShootPositionForHud": [
-          0,
-          1.2,
-          5.34
-        ],
-        "ShootDirectionForHud": [
-          0,
-          0.018,
-          1
-        ],
-        "Positions": [
-          [
-            2.074,
-            1.258,
-            1.34
-          ],
-          [
-            -1.916,
-            1.258,
-            1.34
-          ],
-          [
-            1.995,
-            1.258,
-            1.34
-          ],
-          [
-            -1.995,
-            1.258,
-            1.34
-          ],
-          [
-            1.916,
-            1.258,
-            1.34
-          ],
-          [
-            -2.074,
-            1.258,
-            1.34
-          ],
-          [
-            2.1135,
-            1.189,
-            1.34
-          ],
-          [
-            -1.8765,
-            1.189,
-            1.34
-          ],
-          [
-            2.0345,
-            1.189,
-            1.34
-          ],
-          [
-            -1.9555,
-            1.189,
-            1.34
-          ],
-          [
-            1.9555,
-            1.189,
-            1.34
-          ],
-          [
-            -2.0345,
-            1.189,
-            1.34
-          ],
-          [
-            1.8765,
-            1.189,
-            1.34
-          ],
-          [
-            -2.1135,
-            1.189,
-            1.34
-          ],
-          [
-            2.153,
-            1.12,
-            1.34
-          ],
-          [
-            -1.837,
-            1.12,
-            1.34
-          ],
-          [
-            2.074,
-            1.12,
-            1.34
-          ],
-          [
-            -1.916,
-            1.12,
-            1.34
-          ],
-          [
-            1.995,
-            1.12,
-            1.34
-          ],
-          [
-            -1.995,
-            1.12,
-            1.34
-          ],
-          [
-            1.916,
-            1.12,
-            1.34
-          ],
-          [
-            -2.074,
-            1.12,
-            1.34
-          ],
-          [
-            1.837,
-            1.12,
-            1.34
-          ],
-          [
-            -2.153,
-            1.12,
-            1.34
-          ],
-          [
-            2.1135,
-            1.051,
-            1.34
-          ],
-          [
-            -1.8765,
-            1.051,
-            1.34
-          ],
-          [
-            2.0345,
-            1.051,
-            1.34
-          ],
-          [
-            -1.9555,
-            1.051,
-            1.34
-          ],
-          [
-            1.9555,
-            1.051,
-            1.34
-          ],
-          [
-            -2.0345,
-            1.051,
-            1.34
-          ],
-          [
-            1.8765,
-            1.051,
-            1.34
-          ],
-          [
-            -2.1135,
-            1.051,
-            1.34
-          ],
-          [
-            2.074,
-            0.982,
-            1.34
-          ],
-          [
-            -1.916,
-            0.982,
-            1.34
-          ],
-          [
-            1.995,
-            0.982,
-            1.34
-          ],
-          [
-            -1.995,
-            0.982,
-            1.34
-          ],
-          [
-            1.916,
-            0.982,
-            1.34
-          ],
-          [
-            -2.074,
-            0.982,
-            1.34
-          ]
-        ],
-        "Directions": [
-          [
-            0,
-            0.025,
-            1
-          ]
-        ],
-        "BoundUpWithAmmoAmount": true
-      },
-      "SoundInfo": {
-        "Fire1P": "superbwarfare:small_rocket_fire_1p",
-        "Fire3P": "superbwarfare:small_rocket_fire_3p",
-        "VehicleReload3p": "superbwarfare:missile_reload",
-        "VehicleReloadSoundTime": 7,
-        "Change": "superbwarfare:into_missile"
-      },
-      "Crosshair": "@Empty",
-      "SoundRadius": 12
     },
     "DriverMissile": {
       "Icon": "superbwarfare:textures/overlay/vehicle/weapon/icons/missile_9m120.png",
@@ -591,67 +335,6 @@
         "MinTargetSize": 0.9,
         "OnlyLockEntity": true
       }
-    },
-    "AirMissile": {
-      "AmmoType": "superbwarfare:medium_anti_air_missile",
-      "Icon": "superbwarfare:textures/overlay/vehicle/weapon/icons/ru_9m336.png",
-      "DefaultZoom": 2,
-      "DefaultFireMode": "Semi",
-      "AvailableFireModes": "Semi",
-      "Magazine": 2,
-      "RPM": 60,
-      "EmptyReloadTime": 260,
-      "Projectile": "superbwarfare:ru_9m336_missile",
-      "Name": "weapon.xvp.stinger",
-      "Damage": 260,
-      "ExplosionDamage": 90,
-      "ExplosionRadius": 6,
-      "Velocity": 3,
-      "SeekWeaponInfo": {
-        "SeekDirection": "ClientCamera",
-        "CanGuidedByRadar": false,
-        "AffectedByStealthTarget": false,
-        "SeekRange": 512,
-        "SeekAngle": 20,
-        "SeekTime": 20,
-        "MinTargetHeight": 3,
-        "MinTargetSize": 0.1,
-        "OnlyLockEntity": true
-      },
-      "ShootPos": {
-        "Transform": "Vehicle",
-        "ShootPositionForHud": [
-          0,
-          1.2,
-          5.34
-        ],
-        "Positions": [
-          [
-            2.407,
-            1.395,
-            1.414
-          ],
-          [
-            -2.407,
-            1.395,
-            1.414
-          ]
-        ],
-        "BoundUpWithAmmoAmount": true
-      },
-      "SoundInfo": {
-        "Fire1P": "superbwarfare:bomb_release",
-        "Fire3P": "superbwarfare:bomb_release",
-        "VehicleReload3p": "superbwarfare:bomb_reload",
-        "VehicleReloadSoundTime": 11,
-        "Change": "superbwarfare:into_missile",
-        "Locking": "superbwarfare:javelin_locking",
-        "Locked": "superbwarfare:javelin_locked"
-      },
-      "CrosshairColor": "0xFFC700",
-      "Crosshair": "@VehicleCommonSeekMissile",
-      "SoundRadius": 8,
-      "CrosshairZooming": "@VehicleCommonSeekMissile"
     }
   },
   "EngineType": "Helicopter",
