@@ -774,7 +774,7 @@
     "DriverMissile": {
       "DefaultZoom": 2,
       "Magazine": 8,
-      "Crosshair": "@VehicleCommonMissile",
+      "Crosshair": "@VehicleCommonSeekMissile",
       "Template": "@Missile",
       "ShootPos": {
         "Transform": "Vehicle",
@@ -827,7 +827,16 @@
         ],
         "BoundUpWithAmmoAmount": true
       },
-      "CrosshairZooming": "@VehicleCommonMissile"
+      "CrosshairZooming": "@VehicleCommonSeekMissile",
+      "SeekWeaponInfo": {
+        "SeekDirection": "ClientCamera",
+        "CanGuidedByRadar": false,
+        "AffectedByStealthTarget": false,
+        "SeekRange": 256,
+        "SeekAngle": 10,
+        "SeekTime": 0,
+        "OnlyLockEntity": true
+      }
     }
   },
   "EngineType": "Helicopter",

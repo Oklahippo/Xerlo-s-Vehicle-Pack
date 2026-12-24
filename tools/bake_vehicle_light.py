@@ -12,9 +12,19 @@ from embreex.mesh_construction import TriangleMesh
 from embreex.rtcore_scene import EmbreeScene
 
 from shade_vehicle_surfaces import ASSETS, BASELINE, FACE_NORMAL, PAINT, VEHICLES, free_strip, save
+from tiltrotor_glass import map_window, paint_glass
 
 EXTERIOR = {
     **VEHICLES,
+    'v_22': set('fuselage cockpit flight_deck cargo_shell entry move_door_upper move_door_lower '
+                'tail_boom empennage move_elevator move_ramp_lower move_ramp_upper wing'.split())
+            | {f'{part}_{side}' for side in 'LR' for part in (
+                'nose', 'fin', 'move_rudder', 'sponson', 'wing', 'move_flaperon_in', 'move_flaperon_out',
+                'pylon', 'move_nacelle', 'move_bay_inner', 'move_bay_outer', 'move_nose_cover')},
+    'mv_75a': set('Airframe Cabin_shell Flight_deck Chin_fairing Tailcone Main_wing'.split())
+              | {f'{part}_{side}' for side in 'LR' for part in (
+                  'Stabilizer', 'move_Ruddervator', 'Side_ports', 'move_Slide', 'move_Pilot', 'Stub_wing',
+                  'Main_fairing', 'move_Flap', 'move_Aileron', 'Engine', 'move_Tilt', 'Intake')},
     'comanche_beast': VEHICLES['rah_66'],
     'kf51': set('base skirt_L skirt_R bow move_driver engine turret port_armor starboard_armor '
                 'barrel gun_tube thermal_shroud passengerWeaponStationYaw passengerWeaponStationPitch '
@@ -24,6 +34,26 @@ EXTERIOR = {
                     | {f'{side}_armor_{index}' for side in ('left', 'right') for index in range(1, 8)},
 }
 MOVING = {'turret', 'barrel', 'passengerWeaponStationYaw', 'passengerWeaponStationPitch', 'panorama', 'panoramic'}
+
+
+EXTERIOR['osprey_hawk'] = EXTERIOR['v_22'] | set(
+    'Hawk_nose turret barrel Hawk_stub_L Hawk_stub_R refueling_probe nose_sensor cargo_bay '
+    'wing_bearing mast_L mast_R main_well_L main_well_R nose_well move_cluster '
+    'M299_L M299_R 9X_rail_L 9X_rail_R move_rotor_L move_rotor_R '
+    'move_leg_L move_leg_R move_leg_N wheels_L wheels_R wheels_N'.split())
+EXTERIOR['osprey_hawk'].update(f'{part}_{side}{index}' for part in ('blade', 'blade_root')
+                               for side in 'LR' for index in range(1, 4))
+HAWK_GREYS = {tuple(bytes.fromhex(code)): (value,) * 3 for code, value in {
+    '7e95a9': 110, '738b9f': 101, '536b80': 79, '576670': 76, '8199ad': 115,
+    '414e5c': 61, '344453': 53, '425d73': 69, '70879b': 98, '8f9ca2': 120,
+    '53697d': 78, '536d84': 81, '253644': 43, '273342': 42,
+    '5e788f': 88, '91a7b9': 125, '70899f': 100, '93a8b9': 126,
+    '344c60': 56, '344755': 54,
+    '61788d': 87, '677f94': 93, '435c70': 68, 'b1bfca': 169, '536e83': 80,
+    '344048': 55, '52616d': 79, '101822': 22, '101623': 20, '202633': 35,
+    '9eacb7': 155, '99aab6': 148, '556777': 83, '111d28': 25, '748798': 111,
+    '304354': 52,
+}.items()}
 
 
 def transform(item):
@@ -204,16 +234,37 @@ def bake(name, source, output):
 
         model['bones'] = [bone for bone in model['bones'] if not on_wing(bone['name'])]
     image = Image.open(source / texture.replace(name, original)).convert('RGBA')
+    region = {'mi_35m': (392, 472, 32), 'rah_66': (512, 0, 512)}.get(original)
+    if original in ('v_22', 'mv_75a', 'osprey_hawk'):
+        region = (image.width - 34, image.height - 34, 32)
+    if region:
+        paint_glass(image, *region)
+        corner = np.array(region[:2])
     size = np.array(image.size)
     if name == 'kf51':
         paint = {image.getpixel((16 + 32 * index, 16)) for index in range(8)}
+    elif name == 'osprey_hawk':
+        paint = {color + (255,) for color in HAWK_GREYS}
     else:
         paint = {tuple(bytes.fromhex(code)) + (255,) for code in PAINT[original].split()}
     bones = {bone['name']: bone for bone in model['bones']}
+    if name == 'osprey_hawk':
+        shell = bones['cargo_shell']
+        skin = max(abs(point[0]) for point in shell['poly_mesh']['positions'])
+        for box in shell['cubes']:
+            width, height, length = box['size']
+            left = box['origin'][0]
+            if length > 110 and height < 1 and width > 1:
+                if np.isclose(left, -skin):
+                    box['origin'][0] += 0.125
+                elif not np.isclose(left + width, skin):
+                    continue
+                box['size'][0] -= 0.125
     triangles = defaultdict(list)
     targets = defaultdict(list)
+    patterned = set()
     for panel, bone in bones.items():
-        if panel.startswith(('trackMov', 'wheel')):
+        if panel.startswith(('trackMov', 'wheel')) and panel not in EXTERIOR[name]:
             continue
         group = 'base'
         matrix = np.eye(4)
@@ -225,23 +276,37 @@ def bake(name, source, output):
             matrix = transform(ancestor) @ matrix
             ancestor = bones.get(ancestor.get('parent'))
         for points, normal, coords, face, mesh in surfaces(bone, matrix, size):
+            window = region and np.all(coords >= corner - .001) and np.all(coords <= corner + region[2] + .001)
+            if window:
+                map_window(points, normal, face, mesh, size, region)
             if len(points) == 4 and np.array_equal(points[-1], points[-2]):
                 points = points[:-1]
             start = len(triangles[group])
             triangles[group].extend(split_surface(points))
-            if panel not in EXTERIOR[name]:
+            if window or panel not in EXTERIOR[name]:
                 continue
             low = np.floor(coords.min(axis=0)).astype(int)
             high = np.maximum(low + 1, np.ceil(coords.max(axis=0)).astype(int))
             colors = image.crop((*low, *high)).getcolors(1)
+            if name == 'osprey_hawk' and not colors:
+                patterned.add((*low, *high))
             if colors and colors[0][1] in paint:
                 span = (start, len(triangles[group]))
                 targets[group].append((span, normal, face, mesh, colors[0][1][:3], points))
+    if patterned:
+        palette = {(*rgb, 255): (*grey, 255) for rgb, grey in HAWK_GREYS.items()}
+        for bounds in sorted(patterned):
+            panel = image.crop(bounds)
+            pixels = panel.get_flattened_data() if hasattr(panel, 'get_flattened_data') else panel.getdata()
+            panel.putdata([palette.get(pixel, pixel) for pixel in pixels])
+            image.paste(panel, bounds)
     changes = defaultdict(list)
     for group, faces in targets.items():
         for light, (_, _, face, mesh, color, _) in zip(panel_lighting(triangles[group], faces), faces, strict=True):
             level = round((light - 1) / .035) - int(group == 'turret')
-            if level:
+            if name == 'osprey_hawk':
+                color = HAWK_GREYS[color]
+            if level or name == 'osprey_hawk':
                 shaded = tuple(round(channel * (1 + .035 * level)) for channel in color)
                 changes[shaded].append((face, mesh))
     if not changes:
@@ -253,6 +318,9 @@ def bake(name, source, output):
         image.paste((*color, 255), (*tile, *(tile + 8)))
         for face, mesh in faces:
             remap(face, mesh, tile, size)
+    if name in ("v_22", "osprey_hawk"):
+        from osprey_idws import build
+        build(model["bones"], image)
     save(output / geometry, document)
     (output / texture).parent.mkdir(parents=True, exist_ok=True)
     image.save(output / texture)

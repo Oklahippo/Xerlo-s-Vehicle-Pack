@@ -4,7 +4,7 @@
 
 先看 [版本记录](../CHANGELOG.md) 与 [贡献指南](../CONTRIBUTING.md)。检查 `git status -sb`、`git branch -avv` 和 `git log -5 --oneline`。当前维护线为 `mc/1.20.1-forge`，发布基线为 `main`，历史版本入口为 `release/mc<version>-<loader>/<xvp-version>`。维护补丁时从对应快照另建工作分支。版本比较可用 `git diff release/mc1.21.1-neoforge/0.4.2 release/mc1.21.1-neoforge/0.5.0 -- src`。早期归档是独立快照，使用两端直接比较。
 
-本分支使用 Java 17、Minecraft 1.20.1、Forge 47.2.0 和 Superb Warfare 0.8.9.2。运行下列命令从 Forge 完整包准备本地依赖。只将 XVP JAR 上传到 Release。1.21.1 版使用独立分支 `mc/1.21.1-neoforge` 和不同的 SBW 包，请在独立工作目录构建。
+本分支使用 Java 17、Minecraft 1.20.1、Forge 47.2.0 和 Superb Warfare 0.8.9.2。运行下列命令从 Forge 完整包准备本地依赖。不随包分发第三方依赖。1.21.1 版使用独立分支 `mc/1.21.1-neoforge` 和不同的 SBW 包，请在独立工作目录构建。
 
 Use JDK 17 and the Forge 1.20.1 all-in-one SBW JAR. The helper prepares three ignored files in `libs/`. Keep the NeoForge build in a separate checkout because its SBW file uses the same local filename.
 
@@ -43,6 +43,98 @@ python tools/prepare_forge.py "/path/to/superbwarfare-0.8.9.2-mc1.20.1-65d985a64
 9. **ZBD100 注册名**。新实体、装配配方和指令使用 `xvp:zbd_100`。Forge 首版不提供 1.21.1 旧存档的实体迁移。动作表位于 `assets/xvp/poses/zbd_100.json`，由 `ZbdAnimation` 读取。
 10. **米-35M 玻璃**。座舱四片网格和八块舷窗共用独立半透明色块。保留 `move_pane_hull` 及两侧舱门的 `move_pane_door_upper_*` 子骨骼，第一人称下随座舱玻璃一起隐藏。
 
+## 倾转机 · 0.7.1-dev.6（Forge）
+
+- 以 SBW 的 Orientation 设置乘员身体方向，换座时仅初始化一次本地视线。MV-22 后舱朝内；MV-75A 操作席与中排朝外、5–6 席朝后。
+- 三款倾转机随模式使用 SBW 原生 Helicopter / Aircraft HUD。MV-75A 的 3–4 席只保留武器和锁定信息。
+- dev.11：MV-75A 和 Hawk 共用弹仓，导出时保留副驾驶所需的 ClientCamera 和 UseNacelleCamera。主驾驶由 ArmedTiltrotor 将锁定方向改为机头，PilotCameraMixin 仅关闭该席的独立吊舱，右键放大不接管飞控。
+- 三轴姿态在同一条实体数据中同步。俯仰越过 ±90° 时同步转换航向和滚转，插值前将上一帧换到同一组欧拉角。回归时同时检查俯仰和滚转接近 180° 的正飞、仅滚转 180° 的倒飞及连续翻转。
+- 副驾驶 M197 默认使用 AH-6 的 HE，AP、GS 取 LAV-150 的 20 mm 配置，AA 借用 LAV-AD 弹道与弹种标记。四种弹药共用原炮架和射速。
+
+## MV-75A · 0.7.1-dev.3（Forge 试飞）
+
+- 用 `python tools/build_mv75.py art/mv_75a/MV75A_v06.bbmodel <SBW-1.20-source.zip>` 导出。原模型机头朝 +Z，绕 Y 转 180° 后送入 Bedrock 转换器。不要对新版模型重复旋转。保留 `turret → barrel → move_cluster` 与 `move_Tilt_* → move_Rotor_*`。两侧滑门、驾驶舱门及起落架取自原始动画；起落架跟倾转进度，平飞舵面由 SBW flap 参数驱动。
+- `/summon xvp:mv_75a ~ ~1 ~`，没有配方。与 V-22 共用 SBW 加力键（默认左 Ctrl）切换倾转，H 留给坐标输入。两机左座为主驾驶；只有副驾驶使用独立吊舱。1/2 席共用 NSM 和 RedWolf，2 席另有 Cannon，3/4 席共用 SwarmDrone，5–14 为乘员。仅 NSM 采用 3M14 的方块锁定/输入坐标，不是专用反舰制导。航炮改自 AH-6。后舱复用 YX-100 蜂群。
+- 0.8.9.2 的 GunData.fireDirection 按 fireIndex，firePosition 可按剩余弹量，两者不一定对应。Mv75 从实际发射口确定侧向或尾向。更换模型时同步检查四个尾管与十个侧孔。
+- 隔离集成服检查充电开门、起降模式往返、四席换座、导弹与蜂群余量及四种弹体生成。未实测多人同时发射、独立服务器、手动锁定与命中、十个乘员位逐席视角。
+
+## 鱼鹰 IDWS · 0.7.1-dev.21（Forge）
+
+- 正面视角左侧为弹箱，中间为转座，右侧为 GAU-17。弹箱及供弹链固定到 yaw，枪身与枪管共用偏置俯仰轴。osprey_idws.py 的 GUN_OFFSET 同步生成骨骼和 PassengerWeaponStationBarrelPos；Osprey 在水平转动后、俯仰前应用该偏置。隔离客户端核对 Hawk 正面和斜前方，服务端零偏航、26° 下俯时枪口横向偏置为 0.265625 格。
+
+## 鱼鹰 GAU-17 · 0.7.1-dev.20（Forge）
+
+- 两款鱼鹰的 IDWS 改用 GAU-17 名称。六根枪管、三道束环和两段机匣改为六边形网格，每架增加 32 个四边面，骨骼、射击参数和收放逻辑不变。隔离 Forge 客户端检查了 Hawk 展开后的侧前方和枪口近照。
+
+## 鱼鹰 IDWS · 0.7.1-dev.19（Forge 试装）
+
+- 两款鱼鹰三号位共用 SBW PassengerMachineGun。机腹武器站以机身为父级，独立于 Hawk 的机鼻炮塔。右键使用前方独立光电球，按当前武器站方向观察。座位有人且离地净空足够时展开 24 tick，完全展开才可开火；离座或低空收起 12 tick。MV-75A 不参与。
+- tools/osprey_idws.py 生成 move_idws_* 骨骼、三号位操作台和武器数据。全车烘焙时附加几何，build_v22.py 导出后再配置武器。单独调整时执行 python tools/osprey_idws.py。
+- 隔离客户端和集成服：两机三号位以固定高度、模拟视角和发射请求分别生成 25 枚投射物，地面和收回后拒绝开火；改变机鼻偏航 67° 后机腹发射位置不变。武装型机外截图检查收放。未测双人并发手操和飞行中完整作战。
+
+## 鱼鹰登离机 · 0.7.1-dev.18（Forge）
+
+- V22 和 HAWK 注册 SBW 创造栏载具箱及 aircraft 装配配方。MV75 仅保留实体注册，不加配方或创造栏条目。
+- 两款鱼鹰停稳后，服务端使用下机前座位标签，在最近的过道位置按实际舱内碰撞盒检查地板、净空、方块和其他乘员。无安全落点或未停稳时回退 SBW 下机逻辑。有人在舱内步行时开启并保持舱门，外部经过不触发。
+- 隔离客户端与集成服检查载具箱列表、配方管理器和实际退出骑乘。运输型 0° / 45°、武装型 90° / 136°，分别测试驾驶席和第 18 席，四组均站稳且舱门完全开启。未测试多玩家同时下机或生存模式完整装配。
+
+## 载具导弹 · 0.7.1-dev.17（Forge）
+
+- 短号、地狱火 K 和 9M120：客户端搜索与 HUD 共用候选过滤，去掉高度上限，排除 Projectile，服务端复核。首次捕获 10°，保持 45°，失锁后要求释放锁定键。制导指向弹体到目标当前中心或方块的方向，无提前量。Hawk 的两种导弹关闭独立吊舱输入，右键跟随副驾光电球视角。
+- 集成服测试固定客户端和服务端靶机位置：高空捕获米-35M，约 29° 仍保持，移出跟踪范围后持续按键无换靶，重新按键捕获 RAH-66；检查短号飞行位置、服务端投射物过滤。副驾两种导弹在模拟放大时设置炮塔偏航 32°，相机均跟随。未验证手动鼠标、多人与高速移动目标命中率。
+
+## 载具导弹 · 0.7.1-dev.16（Forge）
+
+- XVP 控制通道协议 2，客户端和服务端须同步更新。InstantLockMixin 在 SBW vehicleWeaponSeeking 返回时获取实体或方块，沿用 SBW 对可摧毁投射物的筛选，允许对弹。每次变更立即发送，持续锁定每 4 tick 刷新，服务端 12 tick 未刷新则清除。
+- Guidance 以射手、座位和载具区分锁定。9M133 仅接受发射时的同一次照射，AGM-114K 接受后续照射，9M120 无锁时保留 SBW 原始控制量并由整机共享单发限制。WireAimMixin 仅修改 WireGuideMissileEntity 的 turn 入参。升级 SBW 时复核 tick / m_8119_ 和 SwarmDroneEntity.randomFloat 的读取点。
+- Borsuk、KF51 使用标枪弹药和原版攻顶实体。ZBD100 垂发继承原版标枪，无人机继承蜂群，仅对 HeavyDrone 取消随机偏移并补充攻顶直击伤害。MV-75A 的原版蜂群配置不变。
+- 隔离 Forge 客户端与集成服：模拟锁定键和发射请求检查实体、方块、松手再锁、并发和米-35M 单发限制；指定靶车 UUID 测试两款长钉、垂发和无人机生成及初始运动。未测独立服、双人同时开火、实际拦截成功率或逐项伤害结算。
+
+## 倾转机第一人称 · 0.7.1-dev.15
+
+- Forge 1.20.1 / SBW 0.8.9.2：GameRendererMixin 在 Camera.setup 前按旧镜头偏航加权欧拉角，偏头时 ±180° 不再等价。Client 在 RenderTick 开始记录原偏航，在 ComputeCameraAngles 抵消该项，改用机身上方向在当前相机平面的投影。仅限倾转机主驾驶第一人称、Vehicle 座位；升级 SBW 需复核公式、调用时序及座位 Transform。
+- 隔离客户端维持功率、限制平移，使用 SBW 左右键，MV-22 偏头 ±20°、Hawk ±10°、MV-75A 正视和偏头 45°。MV-22 旧版跨界单帧约 81°，修正后不足 1°；新版六组共 12 次跨界，最大 2.08°（机身 2.11°）。未覆盖手动高速俯冲、多人或其他相机模组。
+
+## 倾转机滚转 · 0.7.1-dev.14
+
+- 隔离 Forge 1.20.1 / SBW 0.8.9.2，限制平移并维持发动机功率，不写入滚转角或角速度。三机各按住左右键，六组累计各 525–529°。每组取第 30–149 刻，共 720 刻；与 dev.13 对比，滚转不变 162 → 0，单刻超过 8° 为 61 → 0。另测 MV-22 模拟鼠标叠加滚转后松键、MV-75A 双向切换并滚转。仅为本地自动化数据，不代表手飞或多人网络环境。
+
+- Osprey 的客户端同步回调保留最近四份三轴姿态，按游戏刻依次取出。正常情况下不额外等待；连续到包时最多积压三份。缺包时保持最后姿态，不外推。仍由 SBW 在前后姿态间渲染插值。
+- BankRecoveryMixin 仅对倾转机处理自动回正，绝对滚转角 135° 以内保持原值，最后 45° 用正弦权重衰减至零。未修改鼠标输入和按键映射。升级 SBW 时复核 VehicleEngineUtils 的 setZRot 调用序号：helicopterEngine 第 0 处，aircraftEngine 第 1、2 处（从零计）。
+
+## 倾转机滚转 · 0.7.1-dev.13
+
+- 撤回 dev.12 的 TiltrotorInputMixin 和 TiltrotorRollMixin，恢复 dev.11；构建类及 Mixin 配置与 dev.11 一致。用户实测 dev.12 无法越过 180°，此前强制写入角速度的测试不能验证操控。
+- Forge 1.20.1 / SBW 0.8.9.2 隔离客户端，三款倾转机分别按住 MOVE_LEFT 和 MOVE_RIGHT。高空维持发动机功率并限制平移，不写入滚转角或角速度，六组均累计超过 360°。未验证手动鼠标操作，跨界顿挫仍待排查。
+
+## 倾转机滚转与性能 · 0.7.1-dev.12（已撤回）
+
+- Forge 1.20.1 / SBW 0.8.9.2。TiltrotorInputMixin 只修正 ClientMouseHandler 第一人称驾驶输入的横向转俯仰项（MouseMoveMessage 构造调用序号 3）；TiltrotorRollMixin 只修正 helicopterEngine 首次 setZRot 的自动回正。超过 90° 后两项逐渐衰减到 180° 时为零。升级 SBW 需重新核对两个调用点。
+- 1920×1080、视距 5、隔离客户端。dev.11 空场、单机外观和停车驾驶席正反顺序各测一次。dev.12 在高空固定滚转输入并限制位移，三款倾转机各左右穿越一次 ±180°，跨界每刻约 5.7°，滚转帧时间 P95 为 5.89–6.38 ms，官方米-28 为 6.63 ms。不是手动鼠标试飞或高速加载区块测试。
+- JFR 的载具渲染栈主要落在顶点提交与透明面排序。未测多人、光影、多机同屏；当前数据不足以归因于某一车型。
+
+## Osprey Hawk · 0.7.1-dev.11（Forge 试飞）
+
+- Forge 1.20.1 / SBW 0.8.9.2 隔离客户端：Hawk 主驾驶放大时吊舱关闭，锁定向量与机头一致；副驾驶导弹吊舱开启。主驾驶分别锁定载具和地面点，均生成标枪弹体。MV-22 停机注入组合翻转，跨竖直姿态时俯仰与滚转插值差约 2.45°，回正后 HUD 刻度正立。未覆盖高空手飞、多人同步和 MV-75A 双席实测。
+
+- 用 `/summon xvp:osprey_hawk ~ ~1 ~` 生成。沿用 MV-22 的倾转、18 席、停机步行和充电舱门。武器官单独操作 M197，驾驶员控制两侧各 19 发火箭弹，前两席共用 8 枚地狱火和 2 枚 AIM-9X。AIM-9X 是新外挂模型，发射后暂用 SBW 原有空空弹实体。
+- 导出 MV-22 和科曼奇后执行 `python tools/build_v22.py art/v_22/Osprey_Hawk.bbmodel`。脚本按 Hawk_turret 识别武装型，复用运输型动画并检查关键帧一致。`tools/hawk_stores.py` 读取科曼奇烘焙前的 M261、火箭弹和地狱火，并从带短翼的武器配置继承数值。模型的 M299、9X_rail 和 Hawk_stub 是固定件，不随弹药隐藏。
+
+- 隔离 Forge 客户端已检查满挂外观、驾驶席发射 8 发火箭弹和 1 枚空空弹、副驾驶发射 12 发机炮弹和 1 枚地狱火。导弹测试直接向 SBW 传入目标 UUID，未覆盖手动锁定、命中或多人同步。
+
+## MV-22 · 0.7.1-dev.9（仅 Forge 试飞）
+
+- 停机步行仅适用于 MV-22。服务端同步 PARKED，双端在 Entity.collideBoundingBox 追加局部坐标分段地板、舱壁、尾坡和侧梯。仅对舱区内步行玩家替换 SBW 0.8.9.2 的 VehicleMotionUtils.handleEntityObbCollision 推挤。升级 SBW 或迁移平台时核对两个 Mixin 的签名和生产映射。
+- 充电开门后，未入座玩家在舱内或出入口时延迟关门。空手右键座椅只发送实体编号，服务端按座位配置复算视线和空位，再调用 SBW 原生交互。起飞前必须入座，不支持移动中站立。
+- 隔离客户端生存模式已测正向和 45° 斜停，尾坡及侧梯登机、选中第 11 席、闭门阻挡、拆除充电站后经侧门离开再关门。未测独立服或多人同时抢座。
+
+- `python tools/build_v22.py art/v_22/MV-22_Detail.bbmodel` 生成模型、贴图、座位和动画数据。保留 `v_22` 注册名。1、2 席驾驶舱，3–18 席按座垫从前到后排列，无配方。充电站驱动侧门和尾坡。两架倾转机用 `TiltrotorAnimation` 采样各自的起落架和舱门关键帧，MV-75A 导出时绕 Y 转 180°，MV-22 不旋转。
+- 先导出 MV-22，再导出 MV-75A。两者自动刷新 art/shading_baseline 并烘焙外壳；单独重烘用 python tools/bake_vehicle_light.py --vehicle v_22 --vehicle mv_75a。
+- `/summon xvp:v_22 ~ ~1 ~`，补充能源。加力键只在本机驾驶时请求切换，服务端校验座位、实体和动力，低于 6 格拒绝转平飞。转换 60 tick，可反向；贴地自动回转。
+- 倾转中点换用 SBW 原生 Helicopter / Aircraft 引擎及相应鼠标、HUD，垂直时空格控制悬停，两机起落架跟随倾转。固定翼配置按实体复制，不能直接改共享默认数据。仅倾转途中提供前推、补升和减速，端点不接管原生操纵。`tools/tiltrotor_glass.py` 给两机生成稀疏成对白点，米-35M 和科曼奇烘焙时复用同一图案；鱼鹰 windscreen__skin 是不透明蒙皮，第一人称隐藏玻璃层。回归检查：水平巡航、松杆、反向、中途离座、存档重载和失电。
+- 在隔离 Forge 客户端检查两机外观、MV-22 驾驶位、副驾驶和末排视角，以及倾转往返。未逐席检查乘员模型和独立服同步。
+- 网络注册放在 common setup，不在构造模组时静态初始化 SBW 载具类。开发包不发布，独立测试入口不得放入工程。
+
 ## KF51 · Forge 开发版
 
 - dev.4：KF51 按部件与原材质分档，每档 4%，整面法线筛选朝上斜甲。其余五车用 python tools/shade_vehicle_surfaces.py 从 art/shading_baseline 生成；更新原画时先同步未烘焙的模型和图集到基线，避免重导时回退。仅处理外壳白名单中的不透明纯色面。隔离客户端已逐车检查俯视与斜视。
@@ -62,7 +154,7 @@ python tools/prepare_forge.py "/path/to/superbwarfare-0.8.9.2-mc1.20.1-65d985a64
 ```sh
 python tools/check_assets.py
 ./gradlew clean build
-python tools/check_assets.py build/libs/XVP-0.7.0-mc1.20.1-Forge-sbw0.8.9.2.jar
+python tools/check_assets.py build/libs/XVP-0.7.1-mc1.20.1-Forge-sbw0.8.9.2.jar
 ./gradlew runClient
 ```
 
@@ -72,7 +164,9 @@ Windows 使用 `gradlew.bat`，按实际版本更换 JAR 文件名。首次运�
 - 正反向行驶、原地转向、水平转炮、俯仰与后坐。直升机检查起飞、旋翼、挂载和双座换人射击。
 - 普通与创造充电站各测一次，观察中途移动、重新停车、满电和空架重装。
 - 检查日志中的资源错误，保存并重新进入世界。多人同步变更另测独立服务端与两个客户端。
-- 发布前检查 `git diff --check`、版本号和许可证。平台分支经审查后合入 main。让 `release/mc<version>-<loader>/X.Y.Z` 和 `vX.Y.Z-mc<version>-<loader>` 指向同一发布提交。上传 JAR 到 GitHub Release，核对 SHA-256。更新本页、版本记录及测试缺口。
+- 从 0.7.1 起，每个 XVP 版本只创建一个 GitHub Release（`vX.Y.Z`）。单独新增一台载具默认只递增末位版本号，两个平台共用版本号。
+- 分别构建并校验 1.20.1 Forge 和 1.21.1 NeoForge；检查 `git diff --check`、版本号和许可。保留各自的 `release/mc<version>-<loader>/X.Y.Z` 快照，发布说明列出两个提交及各自的测试范围。
+- 同一草稿上传两个 JAR 和两个对应源码 ZIP。源码用 `git archive` 从各自快照导出，不以 GitHub 自动生成的单标签源码代替。附件名标明 XVP、MC、加载器和 SBW 版本；核对四个附件的 SHA-256 后统一公开，两个分支链接到同一 Release。
 
 ## 0.6.2 · 1.20.1 Forge 验证记录
 
@@ -126,6 +220,16 @@ Windows 使用 `gradlew.bat`，按实际版本更换 JAR 文件名。首次运�
 按活动组独立计算 7 模型单位范围的遮蔽与天空、地面漫射，每档 3.5%。仅重映射外部指定纯色车漆。共边、同色、共面的网格面按面积平均亮度后再量化。科曼奇的两套几何在采样前分离，各用独立图集。两席的 move_hud_pilot 与 move_hud_observer 仅在本机乘员第一人称隐藏，不影响 SBW 界面。
 
 dev.8：源资源与成品 JAR 均通过校验。隔离 Forge 客户端在新世界生成两个版本，1600×900 检查标准版驾驶位、武器官位和带翼版驾驶位，HUD 下方不再透出地面。未实测带翼版后座、创造栏选取、撬棍回收、实弹射击或多人联机。
+
+## 0.7.1-dev.23：武装鱼鹰外部细节
+
+单独烘焙 osprey_hawk 时覆盖格栅、舱门、翼面、挂架、旋翼和起落架。cargo_shell 左右各两根加强条的外侧面向内缩 0.125 模型单位，避免与蒙皮共面。Forge 1.20.1 / SBW 0.8.9.2 隔离客户端静态检查轮毂、格栅，另核对成品四根加强条的坐标及外部 UV 颜色。
+
+## 0.7.1-dev.22：武装鱼鹰涂装
+
+从蓝灰基线单独烘焙 osprey_hawk，纯色面保留分面明暗，带接缝的面只替换指定的不透明色。不要直接修改基线。
+
+Forge 1.20.1 / SBW 0.8.9.2 隔离客户端：满挂静态外观，两个机位。与 dev.21 逐面对比，外壳组以外仅 IDWS 自动选色略变（单通道最多 7/255）。未复测飞行与武器行为。
 
 ## English quick start
 

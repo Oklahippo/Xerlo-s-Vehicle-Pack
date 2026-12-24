@@ -1,0 +1,1133 @@
+{
+  "MaxHealth": 400,
+  "MaxEnergy": 10000000,
+  "OBB": [
+    {
+      "Position": [
+        0,
+        1.88,
+        0
+      ],
+      "Size": [
+        1.12,
+        1.06,
+        4.4
+      ]
+    },
+    {
+      "Position": [
+        0,
+        1.48,
+        5.58
+      ],
+      "Size": [
+        1,
+        0.9,
+        1.62
+      ]
+    },
+    {
+      "Position": [
+        0,
+        2.6,
+        -6.65
+      ],
+      "Size": [
+        0.6,
+        0.55,
+        2.7
+      ]
+    },
+    {
+      "Position": [
+        0,
+        3.2,
+        0.65
+      ],
+      "Size": [
+        6.8,
+        0.21,
+        0.9
+      ]
+    },
+    {
+      "Position": [
+        7.39,
+        3.37,
+        1
+      ],
+      "Size": [
+        0.6,
+        0.62,
+        1.7
+      ],
+      "Part": "MainEngine"
+    },
+    {
+      "Position": [
+        -7.39,
+        3.37,
+        1
+      ],
+      "Size": [
+        0.6,
+        0.62,
+        1.7
+      ],
+      "Part": "MainEngine"
+    }
+  ],
+  "PassengerRenderScale": 0.75,
+  "MouseSensitivity": 0.35,
+  "Seats": [
+    {
+      "Transform": "Vehicle",
+      "Position": [
+        0.543,
+        0.93,
+        4.033
+      ],
+      "IsEnclosed": true,
+      "HidePassenger": false,
+      "BanHand": true,
+      "CanRotateHead": false,
+      "DismountInfo": {
+        "Transform": "Vehicle",
+        "Position": [
+          2.6,
+          0.2,
+          1.6
+        ]
+      },
+      "CameraPos": {
+        "Transform": "Vehicle",
+        "UseFixedCameraPos": true,
+        "Position": [
+          0.543,
+          2.15,
+          4.033
+        ],
+        "ZoomPosition": [
+          0,
+          1.15,
+          7.85
+        ],
+        "UseAircraftCamera": true,
+        "AircraftCameraPos": [
+          0,
+          5,
+          -18
+        ]
+      },
+      "Weapons": [
+        "NSM",
+        "RedWolf"
+      ],
+      "Sensitivity": [
+        0,
+        0,
+        0
+      ],
+      "HasThermalImaging": true,
+      "Pose": "Pilot"
+    },
+    {
+      "Transform": "Vehicle",
+      "Position": [
+        -0.543,
+        0.93,
+        4.033
+      ],
+      "IsEnclosed": true,
+      "HidePassenger": false,
+      "BanHand": true,
+      "CanRotateHead": true,
+      "DismountInfo": {
+        "Transform": "Vehicle",
+        "Position": [
+          -2.6,
+          0.2,
+          1.6
+        ]
+      },
+      "CameraPos": {
+        "Transform": "Vehicle",
+        "UseFixedCameraPos": true,
+        "Position": [
+          -0.543,
+          2.15,
+          4.033
+        ],
+        "ZoomPosition": [
+          0,
+          1.15,
+          7.85
+        ],
+        "ZoomDirection": "Barrel"
+      },
+      "Weapons": [
+        "Cannon",
+        "NSM",
+        "RedWolf"
+      ],
+      "Sensitivity": [
+        0.6,
+        0.8,
+        0.9
+      ],
+      "HasThermalImaging": true,
+      "MinPitch": -55,
+      "MaxPitch": 10,
+      "MinYaw": -110,
+      "MaxYaw": 110
+    },
+    {
+      "Transform": "Vehicle",
+      "Position": [
+        -0.301,
+        0.9,
+        -1.363
+      ],
+      "IsEnclosed": true,
+      "HidePassenger": false,
+      "BanHand": true,
+      "CanRotateHead": true,
+      "DismountInfo": {
+        "Transform": "Vehicle",
+        "Position": [
+          -2.6,
+          0.2,
+          1.6
+        ]
+      },
+      "CameraPos": {
+        "Transform": "Vehicle",
+        "UseFixedCameraPos": true,
+        "Position": [
+          -0.301,
+          2.15,
+          -1.363
+        ],
+        "ZoomPosition": [
+          0,
+          4,
+          -4
+        ]
+      },
+      "Orientation": 90,
+      "RotateWithVehicle": true,
+      "Weapons": [
+        "SwarmDrone"
+      ],
+      "Sensitivity": [
+        0.6,
+        0.8,
+        0.9
+      ],
+      "HasThermalImaging": true
+    },
+    {
+      "Transform": "Vehicle",
+      "Position": [
+        0.301,
+        0.9,
+        -1.363
+      ],
+      "IsEnclosed": true,
+      "HidePassenger": false,
+      "BanHand": true,
+      "CanRotateHead": true,
+      "DismountInfo": {
+        "Transform": "Vehicle",
+        "Position": [
+          2.6,
+          0.2,
+          1.6
+        ]
+      },
+      "CameraPos": {
+        "Transform": "Vehicle",
+        "UseFixedCameraPos": true,
+        "Position": [
+          0.301,
+          2.15,
+          -1.363
+        ],
+        "ZoomPosition": [
+          0,
+          4,
+          -4
+        ]
+      },
+      "Orientation": -90,
+      "RotateWithVehicle": true,
+      "Weapons": [
+        "SwarmDrone"
+      ],
+      "Sensitivity": [
+        0.6,
+        0.8,
+        0.9
+      ],
+      "HasThermalImaging": true
+    },
+    {
+      "Transform": "Vehicle",
+      "Position": [
+        -0.787,
+        0.9,
+        3.075
+      ],
+      "IsEnclosed": true,
+      "HidePassenger": false,
+      "BanHand": true,
+      "CanRotateHead": true,
+      "DismountInfo": {
+        "Transform": "Vehicle",
+        "Position": [
+          -2.6,
+          0.2,
+          1.6
+        ]
+      },
+      "CameraPos": {
+        "Transform": "Vehicle",
+        "UseFixedCameraPos": true,
+        "Position": [
+          -0.787,
+          2.15,
+          3.075
+        ]
+      },
+      "Orientation": 180,
+      "RotateWithVehicle": true
+    },
+    {
+      "Transform": "Vehicle",
+      "Position": [
+        0.787,
+        0.9,
+        3.075
+      ],
+      "IsEnclosed": true,
+      "HidePassenger": false,
+      "BanHand": true,
+      "CanRotateHead": true,
+      "DismountInfo": {
+        "Transform": "Vehicle",
+        "Position": [
+          2.6,
+          0.2,
+          1.6
+        ]
+      },
+      "CameraPos": {
+        "Transform": "Vehicle",
+        "UseFixedCameraPos": true,
+        "Position": [
+          0.787,
+          2.15,
+          3.075
+        ]
+      },
+      "Orientation": 180,
+      "RotateWithVehicle": true
+    },
+    {
+      "Transform": "Vehicle",
+      "Position": [
+        -0.301,
+        0.9,
+        2.049
+      ],
+      "IsEnclosed": true,
+      "HidePassenger": false,
+      "BanHand": true,
+      "CanRotateHead": true,
+      "DismountInfo": {
+        "Transform": "Vehicle",
+        "Position": [
+          -2.6,
+          0.2,
+          1.6
+        ]
+      },
+      "CameraPos": {
+        "Transform": "Vehicle",
+        "UseFixedCameraPos": true,
+        "Position": [
+          -0.301,
+          2.15,
+          2.049
+        ]
+      },
+      "Orientation": 90,
+      "RotateWithVehicle": true
+    },
+    {
+      "Transform": "Vehicle",
+      "Position": [
+        0.301,
+        0.9,
+        2.049
+      ],
+      "IsEnclosed": true,
+      "HidePassenger": false,
+      "BanHand": true,
+      "CanRotateHead": true,
+      "DismountInfo": {
+        "Transform": "Vehicle",
+        "Position": [
+          2.6,
+          0.2,
+          1.6
+        ]
+      },
+      "CameraPos": {
+        "Transform": "Vehicle",
+        "UseFixedCameraPos": true,
+        "Position": [
+          0.301,
+          2.15,
+          2.049
+        ]
+      },
+      "Orientation": -90,
+      "RotateWithVehicle": true
+    },
+    {
+      "Transform": "Vehicle",
+      "Position": [
+        -0.301,
+        0.9,
+        1.395
+      ],
+      "IsEnclosed": true,
+      "HidePassenger": false,
+      "BanHand": true,
+      "CanRotateHead": true,
+      "DismountInfo": {
+        "Transform": "Vehicle",
+        "Position": [
+          -2.6,
+          0.2,
+          1.6
+        ]
+      },
+      "CameraPos": {
+        "Transform": "Vehicle",
+        "UseFixedCameraPos": true,
+        "Position": [
+          -0.301,
+          2.15,
+          1.395
+        ]
+      },
+      "Orientation": 90,
+      "RotateWithVehicle": true
+    },
+    {
+      "Transform": "Vehicle",
+      "Position": [
+        0.301,
+        0.9,
+        1.395
+      ],
+      "IsEnclosed": true,
+      "HidePassenger": false,
+      "BanHand": true,
+      "CanRotateHead": true,
+      "DismountInfo": {
+        "Transform": "Vehicle",
+        "Position": [
+          2.6,
+          0.2,
+          1.6
+        ]
+      },
+      "CameraPos": {
+        "Transform": "Vehicle",
+        "UseFixedCameraPos": true,
+        "Position": [
+          0.301,
+          2.15,
+          1.395
+        ]
+      },
+      "Orientation": -90,
+      "RotateWithVehicle": true
+    },
+    {
+      "Transform": "Vehicle",
+      "Position": [
+        -0.301,
+        0.9,
+        0.741
+      ],
+      "IsEnclosed": true,
+      "HidePassenger": false,
+      "BanHand": true,
+      "CanRotateHead": true,
+      "DismountInfo": {
+        "Transform": "Vehicle",
+        "Position": [
+          -2.6,
+          0.2,
+          1.6
+        ]
+      },
+      "CameraPos": {
+        "Transform": "Vehicle",
+        "UseFixedCameraPos": true,
+        "Position": [
+          -0.301,
+          2.15,
+          0.741
+        ]
+      },
+      "Orientation": 90,
+      "RotateWithVehicle": true
+    },
+    {
+      "Transform": "Vehicle",
+      "Position": [
+        0.301,
+        0.9,
+        0.741
+      ],
+      "IsEnclosed": true,
+      "HidePassenger": false,
+      "BanHand": true,
+      "CanRotateHead": true,
+      "DismountInfo": {
+        "Transform": "Vehicle",
+        "Position": [
+          2.6,
+          0.2,
+          1.6
+        ]
+      },
+      "CameraPos": {
+        "Transform": "Vehicle",
+        "UseFixedCameraPos": true,
+        "Position": [
+          0.301,
+          2.15,
+          0.741
+        ]
+      },
+      "Orientation": -90,
+      "RotateWithVehicle": true
+    },
+    {
+      "Transform": "Vehicle",
+      "Position": [
+        -0.301,
+        0.9,
+        0.086
+      ],
+      "IsEnclosed": true,
+      "HidePassenger": false,
+      "BanHand": true,
+      "CanRotateHead": true,
+      "DismountInfo": {
+        "Transform": "Vehicle",
+        "Position": [
+          -2.6,
+          0.2,
+          1.6
+        ]
+      },
+      "CameraPos": {
+        "Transform": "Vehicle",
+        "UseFixedCameraPos": true,
+        "Position": [
+          -0.301,
+          2.15,
+          0.086
+        ]
+      },
+      "Orientation": 90,
+      "RotateWithVehicle": true
+    },
+    {
+      "Transform": "Vehicle",
+      "Position": [
+        0.301,
+        0.9,
+        0.086
+      ],
+      "IsEnclosed": true,
+      "HidePassenger": false,
+      "BanHand": true,
+      "CanRotateHead": true,
+      "DismountInfo": {
+        "Transform": "Vehicle",
+        "Position": [
+          2.6,
+          0.2,
+          1.6
+        ]
+      },
+      "CameraPos": {
+        "Transform": "Vehicle",
+        "UseFixedCameraPos": true,
+        "Position": [
+          0.301,
+          2.15,
+          0.086
+        ]
+      },
+      "Orientation": -90,
+      "RotateWithVehicle": true
+    }
+  ],
+  "Weapons": {
+    "Cannon": {
+      "DefaultFireMode": "Auto",
+      "AvailableFireModes": "Auto",
+      "Projectile": "superbwarfare:small_cannon_shell",
+      "Icon": "superbwarfare:textures/overlay/vehicle/weapon/icons/cannon_20mm_he.png",
+      "DefaultZoom": 2,
+      "RPM": 750,
+      "Velocity": 18,
+      "Damage": 45,
+      "ExplosionDamage": 12,
+      "ExplosionRadius": 3.5,
+      "HeatPerShoot": 5,
+      "ProjectileLife": 40,
+      "NaturalCooldown": 1,
+      "Spread": 0.25,
+      "Name": "weapon.xvp.m197",
+      "SoundInfo": {
+        "Fire1P": "superbwarfare:ah_6_cannon_fire_1p",
+        "Fire3P": "superbwarfare:ah_6_cannon_fire_3p",
+        "Fire3PFar": "superbwarfare:ah_6_cannon_far",
+        "Fire3PVeryFar": "superbwarfare:ah_6_cannon_veryfar",
+        "Change": "superbwarfare:into_cannon"
+      },
+      "Crosshair": "@VehicleCommonGunDynamic",
+      "SoundRadius": 24,
+      "AmmoType": [
+        "superbwarfare:small_shell_he",
+        {
+          "Ammo": "superbwarfare:small_shell_ap",
+          "Override": {
+            "Icon": "superbwarfare:textures/overlay/vehicle/weapon/icons/cannon_20mm_ap.png",
+            "Velocity": 18,
+            "Damage": 45,
+            "ExplosionDamage": 6,
+            "ExplosionRadius": 2,
+            "Name": "weapon.xvp.m197_ap"
+          }
+        },
+        {
+          "Ammo": "superbwarfare:small_shell_gs",
+          "Override": {
+            "Icon": "superbwarfare:textures/overlay/vehicle/weapon/icons/cannon_20mm_gs.png",
+            "Spread": 3,
+            "Velocity": 10,
+            "Damage": 8,
+            "ProjectileAmount": 12,
+            "DamageReduce": {
+              "Type": "Shotgun"
+            },
+            "ExplosionDamage": 0,
+            "ExplosionRadius": 0,
+            "Projectile": "superbwarfare:projectile",
+            "Name": "weapon.xvp.m197_gs"
+          }
+        },
+        {
+          "Ammo": "superbwarfare:small_shell_aa",
+          "Override": {
+            "ShellType": "AA",
+            "Velocity": 23,
+            "Gravity": 0.03,
+            "Damage": 20,
+            "ExplosionDamage": 2,
+            "ExplosionRadius": 1,
+            "ProjectileLife": 20,
+            "Icon": "superbwarfare:textures/overlay/vehicle/weapon/icons/cannon_20mm_aa.png",
+            "Name": "weapon.xvp.m197_aa"
+          }
+        }
+      ],
+      "ShootPos": {
+        "Transform": "Barrel",
+        "Positions": [
+          [
+            0,
+            0,
+            1.42
+          ]
+        ],
+        "Directions": [
+          "Barrel"
+        ]
+      }
+    },
+    "NSM": {
+      "AmmoType": [
+        {
+          "Ammo": "superbwarfare:extra_large_anti_ground_missile",
+          "ShouldUnload": false
+        },
+        {
+          "Ammo": "superbwarfare:extra_large_anti_ground_missile",
+          "ShouldUnload": false,
+          "Override": {
+            "SeekWeaponInfo": {
+              "MaxGuidedRange": 200000,
+              "SeekDirection": "ClientCamera",
+              "InputBlockPos": true
+            }
+          }
+        }
+      ],
+      "Icon": "superbwarfare:textures/overlay/vehicle/weapon/icons/ru_3m14.png",
+      "DefaultZoom": 2,
+      "DefaultFireMode": "Semi",
+      "Magazine": 1,
+      "EmptyReloadTime": 400,
+      "RPM": 120,
+      "Projectile": "superbwarfare:ru_3m14_missile",
+      "Name": "weapon.xvp.nsm",
+      "Damage": 5000,
+      "ExplosionDamage": 1500,
+      "ExplosionRadius": 31,
+      "ProjectileLife": 48000,
+      "ShootDelayTime": 10,
+      "Velocity": 2.3,
+      "SeekWeaponInfo": {
+        "MaxGuidedRange": 2000000,
+        "SeekDirection": "ClientCamera",
+        "SeekRange": 512,
+        "SeekAngle": 25,
+        "SeekTime": 20,
+        "OnlyLockBlock": true
+      },
+      "ShootPos": {
+        "Transform": "Vehicle",
+        "ShootPositionForHud": [
+          0,
+          2.6,
+          7.7
+        ],
+        "Positions": [
+          [
+            1.94,
+            1.63,
+            1.81
+          ]
+        ],
+        "Directions": [
+          [
+            0,
+            -0.15,
+            1
+          ]
+        ],
+        "ViewDirection": "Passenger",
+        "BoundUpWithAmmoAmount": true
+      },
+      "SoundInfo": {
+        "Fire1P": "superbwarfare:happiest_ghast_kalibr_missile_fire",
+        "Fire3P": "superbwarfare:happiest_ghast_kalibr_missile_fire",
+        "VehicleReload3p": "superbwarfare:bomb_reload",
+        "VehicleReloadSoundTime": 11,
+        "Change": "superbwarfare:into_missile",
+        "Locking": "superbwarfare:javelin_locking",
+        "Locked": "superbwarfare:javelin_locked"
+      },
+      "CrosshairColor": "0xFFC700",
+      "Crosshair": "@VehicleCommonMissile",
+      "CrosshairZooming": "@VehicleCommonSeekMissile",
+      "SoundRadius": 6,
+      "AvailableFireModes": [
+        "Semi"
+      ],
+      "UseNacelleCamera": true
+    },
+    "RedWolf": {
+      "AmmoType": [
+        {
+          "Ammo": "superbwarfare:large_anti_ground_missile",
+          "ShouldUnload": false
+        },
+        {
+          "Ammo": "superbwarfare:large_anti_ground_missile",
+          "ShouldUnload": false,
+          "Override": {
+            "SeekWeaponInfo": {
+              "SeekDirection": "ClientCamera",
+              "SeekRange": 512,
+              "SeekAngle": 20,
+              "SeekTime": 20,
+              "MaxTargetHeight": 32,
+              "MinTargetSize": 0.9,
+              "OnlyLockBlock": true
+            }
+          }
+        },
+        {
+          "Ammo": "superbwarfare:large_anti_ground_missile",
+          "ShouldUnload": false,
+          "Override": {
+            "SeekWeaponInfo": {
+              "SeekDirection": "ClientCamera",
+              "InputBlockPos": true
+            }
+          }
+        }
+      ],
+      "Icon": "superbwarfare:textures/overlay/vehicle/weapon/icons/kh_39.png",
+      "DefaultZoom": 3,
+      "DefaultFireMode": "Semi",
+      "Magazine": 2,
+      "EmptyReloadTime": 260,
+      "Projectile": "superbwarfare:kh_39",
+      "Name": "weapon.xvp.red_wolf",
+      "Damage": 1100,
+      "ExplosionDamage": 180,
+      "ExplosionRadius": 12,
+      "ProjectileLife": 3600,
+      "Velocity": 3,
+      "SeekWeaponInfo": {
+        "SeekDirection": "ClientCamera",
+        "MaxGuidedRange": 16000,
+        "SeekRange": 1024,
+        "SeekAngle": 20,
+        "SeekTime": 20,
+        "MaxTargetHeight": 32,
+        "MinTargetSize": 0.9,
+        "OnlyLockEntity": true
+      },
+      "ShootPos": {
+        "Transform": "Vehicle",
+        "ShootPositionForHud": [
+          0,
+          2.6,
+          7.7
+        ],
+        "Positions": [
+          [
+            -1.77,
+            1.65,
+            1.98
+          ],
+          [
+            -2.14,
+            1.65,
+            1.98
+          ]
+        ],
+        "ViewDirection": "Passenger",
+        "BoundUpWithAmmoAmount": true,
+        "Directions": [
+          [
+            0,
+            -0.15,
+            1
+          ]
+        ]
+      },
+      "SoundInfo": {
+        "Fire1P": "superbwarfare:bomb_release",
+        "Fire3P": "superbwarfare:bomb_release",
+        "VehicleReload3p": "superbwarfare:bomb_reload",
+        "VehicleReloadSoundTime": 11,
+        "Change": "superbwarfare:into_missile",
+        "Locking": "superbwarfare:javelin_locking",
+        "Locked": "superbwarfare:javelin_locked"
+      },
+      "CrosshairColor": "0xFFC700",
+      "Crosshair": "@VehicleCommonMissile",
+      "CrosshairZooming": "@VehicleCommonSeekMissile",
+      "SoundRadius": 8,
+      "AvailableFireModes": [
+        "Semi"
+      ],
+      "UseNacelleCamera": true
+    },
+    "SwarmDrone": {
+      "Icon": "superbwarfare:textures/overlay/vehicle/weapon/icons/swarm_drone.png",
+      "DefaultFireMode": "Auto",
+      "AvailableFireModes": [
+        "Auto"
+      ],
+      "Spread": 0.3,
+      "Magazine": 14,
+      "EmptyReloadTime": 140,
+      "DefaultZoom": 2,
+      "CrosshairColor": "0x00ff66",
+      "Projectile": "superbwarfare:swarm_drone",
+      "ProjectileLife": 600,
+      "RPM": 600,
+      "ExplosionDamage": 150,
+      "ExplosionRadius": 5,
+      "Velocity": 2,
+      "ShootPos": {
+        "Transform": "Vehicle",
+        "Positions": [
+          [
+            1.87,
+            0.98,
+            -3.5
+          ],
+          [
+            -1.87,
+            0.98,
+            -3.5
+          ],
+          [
+            1.87,
+            1.34,
+            -3.5
+          ],
+          [
+            -1.87,
+            1.34,
+            -3.5
+          ],
+          [
+            1.25,
+            1.96,
+            -2.769
+          ],
+          [
+            -1.25,
+            1.96,
+            -2.769
+          ],
+          [
+            1.25,
+            1.96,
+            -3.012
+          ],
+          [
+            -1.25,
+            1.96,
+            -3.012
+          ],
+          [
+            1.25,
+            1.96,
+            -3.256
+          ],
+          [
+            -1.25,
+            1.96,
+            -3.256
+          ],
+          [
+            1.25,
+            1.96,
+            -3.5
+          ],
+          [
+            -1.25,
+            1.96,
+            -3.5
+          ],
+          [
+            1.25,
+            1.96,
+            -3.744
+          ],
+          [
+            -1.25,
+            1.96,
+            -3.744
+          ]
+        ],
+        "BoundUpWithAmmoAmount": true,
+        "Directions": [
+          [
+            0,
+            0,
+            -1
+          ],
+          [
+            0,
+            0,
+            -1
+          ],
+          [
+            0,
+            0,
+            -1
+          ],
+          [
+            0,
+            0,
+            -1
+          ],
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            -1,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            -1,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            -1,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            -1,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            -1,
+            0,
+            0
+          ]
+        ],
+        "ShootPositionForHud": [
+          0,
+          2.6,
+          7.7
+        ],
+        "ViewDirection": "Passenger"
+      },
+      "SeekWeaponInfo": {
+        "SeekDirection": "ClientCamera",
+        "CanGuidedByRadar": false,
+        "AffectedByStealthTarget": false,
+        "SeekRange": 384,
+        "SeekAngle": 20,
+        "SeekTime": 10,
+        "OnlyLockEntity": true
+      },
+      "AmmoType": [
+        {
+          "Ammo": "superbwarfare:swarm_drone",
+          "ShouldUnload": false
+        },
+        {
+          "Ammo": "superbwarfare:swarm_drone",
+          "ShouldUnload": false,
+          "Override": {
+            "SeekWeaponInfo": {
+              "SeekDirection": "ClientCamera",
+              "SeekRange": 384,
+              "SeekAngle": 20,
+              "SeekTime": 10,
+              "OnlyLockBlock": true
+            }
+          }
+        }
+      ],
+      "Crosshair": "@VehicleCommonMissile",
+      "CrosshairZooming": "@VehicleCommonSeekMissile",
+      "Name": "weapon.xvp.ale",
+      "SoundInfo": {
+        "Fire1P": "superbwarfare:yx_100_swarm_drone_release",
+        "Fire3P": "superbwarfare:yx_100_swarm_drone_release",
+        "VehicleReload3p": "superbwarfare:missile_reload",
+        "VehicleReloadSoundTime": 7
+      },
+      "SoundRadius": 4
+    }
+  },
+  "Type": "Helicopter",
+  "EngineType": "Helicopter",
+  "EngineInfo": {
+    "EnergyCostRate": 290,
+    "Increment": 1,
+    "Decrement": 0.9,
+    "PitchSpeed": 0.82,
+    "YawSpeed": 0.95,
+    "RollSpeed": 0.64,
+    "LiftSpeed": 1,
+    "Speed": 0.9,
+    "EngineStartSound": "superbwarfare:mi_28_engine_start",
+    "EngineSoundVolume": 2
+  },
+  "EngineSound": "superbwarfare:mi_28_engine",
+  "ThirdPersonCameraPos": [
+    0,
+    5,
+    18
+  ],
+  "UpStep": 1.1,
+  "RotateOffsetHeight": 1.8,
+  "Mass": 10,
+  "AllowFreeCam": true,
+  "HudType": "@Helicopter",
+  "VehicleIcon": "superbwarfare:textures/vehicle_icon/mi_28_icon.png",
+  "ContainerIcon": "superbwarfare:textures/gui/vehicle/type/helicopter.png",
+  "TerrainCompat": [
+    [
+      1.54,
+      0,
+      -1.93
+    ],
+    [
+      -1.54,
+      0,
+      -1.93
+    ],
+    [
+      0,
+      0,
+      4.27
+    ]
+  ],
+  "TerrainCompatRotateRate": 0.18,
+  "TurretPos": [
+    0,
+    0.458,
+    6.692
+  ],
+  "BarrelPos": [
+    0,
+    0,
+    0
+  ],
+  "TurretControllerIndex": 1,
+  "TurretTurnSpeed": [
+    15,
+    15
+  ],
+  "TurretPitchRange": [
+    -55,
+    10
+  ],
+  "TurretYawRange": [
+    -110,
+    110
+  ],
+  "HasDecoy": true
+}

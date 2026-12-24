@@ -5,6 +5,7 @@ import com.atsuishio.superbwarfare.client.model.entity.VehicleModelInstance;
 import com.atsuishio.superbwarfare.client.overlay.VehicleMainWeaponHudOverlay;
 import com.atsuishio.superbwarfare.client.renderer.entity.BasicVehicleRenderer;
 import com.atsuishio.superbwarfare.event.ClientEventHandler;
+import com.atsuishio.superbwarfare.init.ModKeyMappings;
 import com.atsuishio.superbwarfare.tools.SeekTool;
 import com.github.mcmodderanchor.simplebedrockmodel.v2.common.model.runtime.BoneState;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
@@ -21,6 +22,8 @@ import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RenderPlayerEvent;
+import net.minecraftforge.client.event.RenderGuiOverlayEvent;
+import net.minecraftforge.client.gui.overlay.ForgeGui;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.Comparator;
@@ -30,6 +33,206 @@ import java.util.List;
 @EventBusSubscriber(modid = XvpMod.ID, value = Dist.CLIENT)
 public final class Client {
     private Client() {}
+
+    @SubscribeEvent
+    public static void boardCabin(net.minecraftforge.client.event.InputEvent.InteractionKeyMappingTriggered event) {
+        var player = Minecraft.getInstance().player;
+        if (player == null || !event.isUseItem() || event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND
+                || player.isPassenger() || !player.getMainHandItem().isEmpty()) return;
+        for (var plane : player.level().getEntitiesOfClass(Osprey.class, player.getBoundingBox().inflate(6))) {
+            if (plane.cabin == null || plane.cabin.target(player) < 0) continue;
+            plane.requestBoard();
+            event.setCanceled(true);
+            return;
+        }
+    }
+
+    private static boolean pilotView;
+    private static float previousYaw;
+
+    @SubscribeEvent
+    public static void capturePilotView(TickEvent.RenderTickEvent event) {
+        if (event.phase != TickEvent.Phase.START) return;
+        var client = Minecraft.getInstance();
+        var camera = client.gameRenderer.getMainCamera();
+        pilotView = client.player != null && camera.getEntity() == client.player && !camera.isDetached()
+                && client.options.getCameraType().isFirstPerson()
+                && client.player.getVehicle() instanceof Osprey aircraft && aircraft.getSeatIndex(client.player) == 0;
+        if (pilotView) previousYaw = camera.getYRot();
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void stabilizePilotView(net.minecraftforge.client.event.ViewportEvent.ComputeCameraAngles event) {
+        if (!pilotView || event.getCamera().isDetached()) return;
+        var player = Minecraft.getInstance().player;
+        if (player == null || event.getCamera().getEntity() != player
+                || !(player.getVehicle() instanceof Osprey aircraft) || aircraft.getSeatIndex(player) != 0) return;
+        float partial = (float) event.getPartialTick();
+        float yaw = aircraft.getYaw(partial);
+        float pitch = aircraft.getViewXRot(partial);
+        float bank = aircraft.getRoll(partial);
+        float offset = Mth.wrapDegrees(previousYaw - yaw);
+        float distance = Math.abs(offset);
+        float original = (1f - distance / 90f) * bank
+                - Math.copySign(Math.min(distance, 180f - distance) / 90f, offset) * pitch;
+        var up = new org.joml.Vector3f(0, 1, 0)
+                .rotateZ(bank * Mth.DEG_TO_RAD).rotateX(pitch * Mth.DEG_TO_RAD)
+                .rotateY(Mth.wrapDegrees(event.getYaw() - yaw) * Mth.DEG_TO_RAD)
+                .rotateX(-event.getPitch() * Mth.DEG_TO_RAD);
+        float target = (float) Math.toDegrees(Math.atan2(-up.x, up.y));
+        event.setRoll(event.getRoll() + Mth.wrapDegrees(target - original));
+    }
+
+    private static int lastAircraft = -1;
+    private static int lastSeat = -1;
+
+    @SubscribeEvent
+    public static void faceSeatOnEntry(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
+        var player = Minecraft.getInstance().player;
+        if (player == null || !(player.getVehicle() instanceof Osprey vehicle)) {
+            lastAircraft = lastSeat = -1;
+            return;
+        }
+        int seat = vehicle.getSeatIndex(player);
+        if (seat < 0 || (lastAircraft == vehicle.getId() && lastSeat == seat)) return;
+        lastAircraft = vehicle.getId();
+        lastSeat = seat;
+        if (seat == 0) return;
+        var facing = vehicle.getTransformDirection(1, player);
+        float yaw = (float) Math.toDegrees(Math.atan2(-facing.x, facing.z));
+        float pitch = (float) Math.toDegrees(Math.atan2(-facing.y, facing.horizontalDistance()));
+        player.setYRot(yaw);
+        player.setYHeadRot(yaw);
+        player.setXRot(pitch);
+        player.yRotO = player.yHeadRotO = yaw;
+        player.xRotO = pitch;
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOW)
+    public static void tiltrotorHud(RenderGuiOverlayEvent.Pre event) {
+        var overlay = VehicleMainWeaponHudOverlay.INSTANCE;
+        if (event.getOverlay().overlay() != overlay) return;
+        var client = Minecraft.getInstance();
+        var player = client.player;
+        if (player == null || !(player.getVehicle() instanceof Osprey vehicle) || !overlay.shouldRender()) return;
+        int seat = vehicle.getSeatIndex(player);
+        boolean operator = seat == 2 || vehicle instanceof Mv75 && seat == 3;
+        boolean navigator = seat == 1 && "@Aircraft".equals(vehicle.computed().getHudType());
+        if (!operator && !navigator) return;
+        var gun = vehicle.getGunData(player);
+        if (gun == null) return;
+        event.setCanceled(true);
+        var graphics = event.getGuiGraphics();
+        int width = graphics.guiWidth();
+        int height = graphics.guiHeight();
+        vehicle.renderTargetsOnly(() -> overlay.render((ForgeGui) client.gui, graphics, event.getPartialTick(), width, height));
+        VehicleMainWeaponHudOverlay.renderWeaponInfoFirst(graphics, vehicle, player, gun, client.font, width, height, vehicle.getHudColor());
+    }
+
+    public static boolean transportPilot(VehicleEntity vehicle, int seat) {
+        return seat == 0 && vehicle.getType() == XvpMod.V22.get();
+    }
+
+    public static boolean assistedSelected() {
+        var player = Minecraft.getInstance().player;
+        return player != null && player.getVehicle() instanceof XvpVehicle vehicle
+                && vehicle.assisted(vehicle.getGunName(vehicle.getSeatIndex(player)));
+    }
+
+    private static Guidance.Aim lastAim;
+    private static int lastSent;
+    private static boolean waitForRelease;
+
+    public static boolean trackingAim() {
+        return lastAim != null && lastAim.target() >= 0 && assistedSelected()
+                && lastAim.vehicle() == Minecraft.getInstance().player.getVehicle().getId();
+    }
+
+    public static boolean aimCandidate(net.minecraft.world.entity.Entity target) {
+        var player = Minecraft.getInstance().player;
+        return !waitForRelease && player != null && player.getVehicle() instanceof XvpVehicle vehicle
+                && vehicle.assistedTarget(target)
+                && (lastAim == null || lastAim.vehicle() != vehicle.getId()
+                || lastAim.target() < 0 || lastAim.target() == target.getId());
+    }
+
+    public static boolean blockReacquisition() {
+        return waitForRelease && assistedSelected() && ModKeyMappings.VEHICLE_SEEK.isDown();
+    }
+
+    public static void updateAim(net.minecraft.world.entity.player.Player player) {
+        if (!(player.getVehicle() instanceof XvpVehicle vehicle) || !assistedSelected()) {
+            lastAim = null;
+            waitForRelease = false;
+            return;
+        }
+        var target = ClientEventHandler.seekingEntityVehicle;
+        var point = ClientEventHandler.lockingPosVehicle;
+        if (target != null && !vehicle.assistedTarget(target)) {
+            ClientEventHandler.INSTANCE.seekFailure(player);
+            target = null;
+            point = null;
+        }
+        if (target == null && point != null) {
+            var camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+            var end = point.add(camera.vectorTo(point).normalize().scale(0.1));
+            var hit = player.level().clip(new net.minecraft.world.level.ClipContext(camera, end,
+                    net.minecraft.world.level.ClipContext.Block.VISUAL,
+                    net.minecraft.world.level.ClipContext.Fluid.ANY, player));
+            if (hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS
+                    || hit.getLocation().distanceToSqr(point) > 1) {
+                ClientEventHandler.INSTANCE.seekFailure(player);
+                point = null;
+            }
+        }
+        boolean pressed = ModKeyMappings.VEHICLE_SEEK.isDown();
+        boolean held = pressed && Minecraft.getInstance().screen == null;
+        if (!pressed) waitForRelease = false;
+        else if (trackingAim() && (!held || (lastAim.target() == 0
+                ? target != null || !lastAim.point().equals(point)
+                : target == null || lastAim.target() != target.getId()))) {
+            waitForRelease = true;
+            ClientEventHandler.INSTANCE.seekFailure(player);
+        }
+        if (held && !waitForRelease && (target != null || point != null)) {
+            ClientEventHandler.lockingEntityVehicle = target;
+            ClientEventHandler.lockOnVehicle = true;
+        } else {
+            if (ClientEventHandler.lockOnVehicle) ClientEventHandler.INSTANCE.seekFailure(player);
+            target = null;
+            point = null;
+        }
+        int id = target != null ? target.getId() : point != null ? 0 : -1;
+        var aim = new Guidance.Aim(vehicle.getId(), id, point == null ? net.minecraft.world.phys.Vec3.ZERO : point);
+        if (!aim.equals(lastAim) || id >= 0 && player.tickCount - lastSent >= 4) {
+            Osprey.CONTROLS.sendToServer(aim);
+            lastSent = player.tickCount;
+            lastAim = aim;
+        }
+    }
+
+    @SubscribeEvent
+    public static void switchFlightMode(net.minecraftforge.client.event.InputEvent.Key event) {
+        if (event.getAction() == GLFW.GLFW_PRESS && ModKeyMappings.MOVE_CTRL.matches(event.getKey(), event.getScanCode())) {
+            requestTilt();
+        }
+    }
+
+    @SubscribeEvent
+    public static void switchFlightModeMouse(net.minecraftforge.client.event.InputEvent.MouseButton.Post event) {
+        if (event.getAction() == GLFW.GLFW_PRESS && ModKeyMappings.MOVE_CTRL.matchesMouse(event.getButton())) {
+            requestTilt();
+        }
+    }
+
+    private static void requestTilt() {
+        Minecraft client = Minecraft.getInstance();
+        if (client.screen == null && client.player != null && client.player.getVehicle() instanceof Osprey vehicle
+                && vehicle.getSeatIndex(client.player) == 0) {
+            vehicle.requestSwitch();
+        }
+    }
 
     @SubscribeEvent
     public static void fitPantherCrew(RenderPlayerEvent.Pre event) {
@@ -93,6 +296,9 @@ public final class Client {
                 @Override public ResourceLocation getTextureLocation(HeavyDrone entity) { return atlas; }
             });
             event.registerEntityRenderer(XvpMod.RAH_66.get(), Moving::new);
+            event.registerEntityRenderer(XvpMod.V22.get(), Moving::new);
+            event.registerEntityRenderer(XvpMod.HAWK.get(), Moving::new);
+            event.registerEntityRenderer(XvpMod.MV75.get(), Moving::new);
             event.registerEntityRenderer(XvpMod.COMANCHE_BEAST.get(), Moving::new);
             event.registerEntityRenderer(XvpMod.MI_35M.get(), Moving::new);
             event.registerEntityRenderer(XvpMod.BORSUK.get(), ctx -> new Tracks(ctx, Tracks.BORSUK));
@@ -154,6 +360,18 @@ public final class Client {
                 stores(model, "round", 6, zbd.getAmmoCount("Missile"));
                 show(model, "drone_L", zbd.droneVisible(false));
                 show(model, "drone_R", zbd.droneVisible(true));
+            } else if (vehicle instanceof Mv75 valor) {
+                TiltrotorAnimation.apply(valor, model, partialTick, open);
+                show(model, "nsm", valor.getAmmoCount("NSM") > 0);
+                stores(model, "wolf", 2, valor.getAmmoCount("RedWolf"));
+            } else if (vehicle instanceof Osprey osprey) {
+                animateOsprey(osprey, model, partialTick, open);
+                if (osprey instanceof OspreyHawk hawk) {
+                    rotate(model, "cluster", 0, 0, hawk.barrelAngle(partialTick));
+                    stores(model, "rocket", 38, hawk.getAmmoCount("Rocket"));
+                    stores(model, "at", 8, hawk.getAmmoCount("DriverMissile"));
+                    stores(model, "air", 2, hawk.getAmmoCount("AirMissile"));
+                }
             } else if (vehicle instanceof Comanche comanche) {
                 animateComanche(comanche, model, partialTick, open);
             } else if (vehicle.getType() == XvpMod.MI_35M.get()) {
@@ -171,6 +389,50 @@ public final class Client {
                 stores(model, "round", 2, vehicle.getAmmoCount("Missile"));
                 rotate(model, "ramp", 123 * open, 0, 0);
                 rotate(model, "driver_lid", 95 * open, 0, 0);
+            }
+        }
+
+        private static void animateOsprey(Osprey vehicle, VehicleModelInstance model, float partial, float open) {
+            float travel = vehicle.stationTravel(partial);
+            float doors = Math.min(1, travel * 4);
+            float drop = Mth.clamp((travel - .25f) * 1.6f, 0, 1);
+            float tracking = Mth.clamp((travel - .875f) * 8, 0, 1);
+            float heading = Mth.wrapDegrees(Mth.lerp(partial, vehicle.getGunYRotO(), vehicle.getGunYRot())) * tracking;
+            float elevation = -Mth.lerp(partial, vehicle.getGunXRotO(), vehicle.getGunXRot()) * tracking;
+            for (String name : List.of("idws_yaw", "idws_sensor")) {
+                var assembly = model.getBone("move_" + name);
+                if (assembly == null) continue;
+                assembly.visible = drop > 0;
+                assembly.y += (1 - drop) * 10;
+                rotate(model, name, 0, heading, 0);
+            }
+            for (String side : List.of("L", "R")) {
+                var hatch = model.getBone("move_idws_hatch_" + side);
+                if (hatch != null) hatch.x += (side.equals("L") ? 1 : -1) * 7 * doors;
+            }
+            rotate(model, "idws_pitch", elevation, 0, 0);
+            rotate(model, "idws_eye", elevation, 0, 0);
+            rotate(model, "idws_spin", 0, 0, vehicle.stationSpin(partial));
+            Minecraft client = Minecraft.getInstance();
+            boolean exterior = client.player == null || client.player.getVehicle() != vehicle
+                    || !client.options.getCameraType().isFirstPerson();
+            show(model, "windshield", exterior);
+            show(model, "entry_glass", exterior);
+            float tilt = vehicle.blend(partial);
+            TiltrotorAnimation.tracks(model, false, tilt, open);
+            float rotor = Mth.lerp(partial, vehicle.getPropellerRotO(), vehicle.getPropellerRot());
+            float pitch = Mth.lerp(partial, vehicle.getFlap2LRotO(), vehicle.getFlap2LRot());
+            float yaw = Mth.lerp(partial, vehicle.getFlap3RotO(), vehicle.getFlap3Rot());
+            rotate(model, "elevator", tilt * pitch, 0, 0);
+            for (String side : List.of("L", "R")) {
+                int sign = side.equals("R") ? 1 : -1;
+                rotate(model, "nacelle_" + side, -86.7f * tilt, 0, 0);
+                rotate(model, "rotor_" + side, 0, -sign * rotor * 0.32f * Mth.RAD_TO_DEG, 0);
+                float flap = sign > 0 ? Mth.lerp(partial, vehicle.getFlap1RRotO(), vehicle.getFlap1RRot())
+                        : Mth.lerp(partial, vehicle.getFlap1LRotO(), vehicle.getFlap1LRot());
+                rotate(model, "flaperon_in_" + side, Mth.lerp(tilt, 45, flap * 0.6f), 0, 0);
+                rotate(model, "flaperon_out_" + side, Mth.lerp(tilt, 40, flap), 0, 0);
+                rotate(model, "rudder_" + side, 0, yaw * tilt * 0.25f, 0);
             }
         }
 

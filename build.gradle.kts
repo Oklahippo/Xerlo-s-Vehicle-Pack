@@ -27,6 +27,7 @@ minecraft {
             property("mixin.env.remapRefMap", "true")
             property("mixin.env.refMapRemappingFile", "${projectDir}/build/createSrgToMcp/output.srg")
             property("geckolib.disable_examples", "true")
+            args("--mixin.config=xvp.mixins.json")
         }
 
         create("client")
@@ -100,6 +101,7 @@ tasks.processResources {
     filesMatching("META-INF/mods.toml") { expand(values) }
 }
 tasks.jar {
+    manifest.attributes["MixinConfigs"] = "xvp.mixins.json"
     archiveFileName.set("XVP-$version-mc1.20.1-Forge-sbw0.8.9.2.jar")
     finalizedBy("reobfJar")
 }

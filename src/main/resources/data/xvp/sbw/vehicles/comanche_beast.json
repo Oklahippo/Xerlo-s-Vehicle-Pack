@@ -516,14 +516,14 @@
       "Icon": "superbwarfare:textures/overlay/vehicle/weapon/icons/missile_9m120.png",
       "DefaultFireMode": "Semi",
       "AvailableFireModes": "Semi",
-      "RPM": 40,
+      "RPM": 1200,
       "EmptyReloadTime": 240,
       "AmmoType": "superbwarfare:medium_anti_ground_missile",
-      "Projectile": "superbwarfare:javelin_missile",
+      "Projectile": "superbwarfare:wire_guide_missile",
       "ProjectileLife": 400,
       "Name": "weapon.xvp.hellfire",
-      "Damage": 650,
-      "ExplosionDamage": 80,
+      "Damage": 600,
+      "ExplosionDamage": 60,
       "ExplosionRadius": 8,
       "Velocity": 3,
       "CrosshairColor": "0xFFC700",
@@ -585,12 +585,13 @@
       "SeekWeaponInfo": {
         "SeekDirection": "ClientCamera",
         "CanGuidedByRadar": false,
-        "SeekRange": 512,
-        "SeekAngle": 20,
-        "SeekTime": 10,
-        "MinTargetSize": 0.9,
+        "AffectedByStealthTarget": false,
+        "SeekRange": 256,
+        "SeekAngle": 10,
+        "SeekTime": 0,
         "OnlyLockEntity": true
-      }
+      },
+      "HeatPerShoot": 0
     },
     "AirMissile": {
       "AmmoType": "superbwarfare:medium_anti_air_missile",

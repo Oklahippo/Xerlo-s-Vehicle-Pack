@@ -26,6 +26,12 @@ import org.joml.Vector3d;
 public class XvpVehicle extends VehicleEntity {
     private static final EntityDataAccessor<Boolean> SERVICING =
             SynchedEntityData.defineId(XvpVehicle.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> WIRE_BUSY =
+            SynchedEntityData.defineId(XvpVehicle.class, EntityDataSerializers.BOOLEAN);
+
+    boolean wireBusy() { return entityData.get(WIRE_BUSY); }
+    void setWireBusy(boolean busy) { entityData.set(WIRE_BUSY, busy); }
+
     private static final int DOOR_TICKS = 30;
     private static final int SCAN_INTERVAL = 5;
     private static final int MISSES_TO_CLOSE = 2;
@@ -43,11 +49,13 @@ public class XvpVehicle extends VehicleEntity {
     protected void defineSynchedData() {
         super.defineSynchedData();
         entityData.define(SERVICING, false);
+        entityData.define(WIRE_BUSY, false);
     }
 
     @Override
     public void tick() {
         super.tick();
+        if (!level().isClientSide) guidance.tick(this);
         if (!level().isClientSide) {
             updateServicing();
         }
@@ -63,6 +71,10 @@ public class XvpVehicle extends VehicleEntity {
         return t * t * (3 - 2 * t);
     }
 
+    boolean holdDoors() {
+        return false;
+    }
+
     private void updateServicing() {
         if (isWreck() || getDeltaMovement().lengthSqr() > MAX_PARKED_SPEED_SQUARED) {
             entityData.set(SERVICING, false);
@@ -72,7 +84,7 @@ public class XvpVehicle extends VehicleEntity {
         if ((tickCount + getId()) % SCAN_INTERVAL != 0) {
             return;
         }
-        if (inStationRange()) {
+        if (inStationRange() || holdDoors()) {
             missedScans = 0;
             entityData.set(SERVICING, true);
         } else if (missedScans < MISSES_TO_CLOSE && ++missedScans == MISSES_TO_CLOSE) {
@@ -139,28 +151,49 @@ public class XvpVehicle extends VehicleEntity {
         return guidedTarget(target);
     }
 
-    private boolean permitsShot(LivingEntity user, String key, UUID lock) {
-        if (!ready(user, key)) return false;
+    final Guidance guidance = new Guidance();
+
+    boolean assistedTarget(Entity target) {
+        return guidedTarget(target) && !(target instanceof net.minecraft.world.entity.projectile.Projectile)
+                && distanceToSqr(target.getBoundingBox().getCenter()) <= 264 * 264;
+    }
+
+    boolean assisted(String key) {
+        return "DriverMissile".equals(key) && (this instanceof OspreyHawk || this instanceof Comanche
+                || getType() == XvpMod.MI_35M.get())
+                || "Missile".equals(key) && getType() == XvpMod.KURGANETS.get();
+    }
+
+    @Override
+    public boolean canShoot(LivingEntity user) {
+        return user != null && !guidance.busy(this, getGunName(getSeatIndex(user))) && super.canShoot(user);
+    }
+
+    private boolean permitsShot(LivingEntity user, String key, UUID lock, Vec3 point) {
+        if (!ready(user, key) || guidance.busy(this, key)) return false;
+        if (assisted(key)) return user != null && user.getVehicle() == this
+                && key.equals(getGunName(getSeatIndex(user))) && guidance.reserve(this);
         if (!requiresGuidedLock(key)) return true;
-        return level() instanceof ServerLevel server && lock != null && user != null
-                && key.equals(getGunName(getSeatIndex(user))) && validLock(key, server.getEntity(lock));
+        if (!(level() instanceof ServerLevel server) || user == null || !key.equals(getGunName(getSeatIndex(user)))) return false;
+        Entity target = lock == null ? null : server.getEntity(lock);
+        return target != null && validLock(key, target);
     }
 
     @Override
     public void vehicleShoot(LivingEntity user, UUID lock, Vec3 position) {
-        if (permitsShot(user, getGunName(getSeatIndex(user)), lock)) {
+        if (permitsShot(user, getGunName(getSeatIndex(user)), lock, position)) {
             super.vehicleShoot(user, lock, position);
         }
     }
 
     @Override
     public void vehicleShoot(LivingEntity user, String key, UUID lock, Vec3 position) {
-        if (permitsShot(user, key, lock)) super.vehicleShoot(user, key, lock, position);
+        if (permitsShot(user, key, lock, position)) super.vehicleShoot(user, key, lock, position);
     }
 
     @Override
     public void vehicleShoot(LivingEntity user, String key, Vec3 position) {
-        if (permitsShot(user, key, null)) super.vehicleShoot(user, key, position);
+        if (permitsShot(user, key, null, position)) super.vehicleShoot(user, key, position);
     }
 
     @Override

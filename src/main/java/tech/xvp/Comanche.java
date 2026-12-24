@@ -95,7 +95,7 @@ final class Comanche extends XvpVehicle {
 
     @Override
     boolean requiresGuidedLock(String key) {
-        return "DriverMissile".equals(key) || "AirMissile".equals(key);
+        return "AirMissile".equals(key);
     }
 
     @Override

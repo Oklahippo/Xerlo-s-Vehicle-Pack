@@ -27,6 +27,22 @@ public final class XvpMod {
             vehicle("mi_35m", 3.3f, 3.8f);
 
     static final RegistryObject<EntityType<VehicleEntity>> RAH_66 = comanche("rah_66");
+    static final RegistryObject<EntityType<VehicleEntity>> MV75 =
+            TYPES.register("mv_75a", () -> EntityType.Builder
+                    .<VehicleEntity>of(Mv75::new, MobCategory.MISC)
+                    .sized(3.5f, 3.6f).setTrackingRange(512).setUpdateInterval(1)
+                    .fireImmune().build(ID + ":mv_75a"));
+
+    static final RegistryObject<EntityType<VehicleEntity>> HAWK =
+            TYPES.register("osprey_hawk", () -> EntityType.Builder
+                    .<VehicleEntity>of(OspreyHawk::new, MobCategory.MISC)
+                    .sized(3.6f, 4.25f).setTrackingRange(512).setUpdateInterval(1)
+                    .fireImmune().build(ID + ":osprey_hawk"));
+    static final RegistryObject<EntityType<VehicleEntity>> V22 =
+            TYPES.register("v_22", () -> EntityType.Builder
+                    .<VehicleEntity>of(Osprey::new, MobCategory.MISC)
+                    .sized(3.6f, 4.25f).setTrackingRange(512).setUpdateInterval(1)
+                    .fireImmune().build(ID + ":v_22"));
     static final RegistryObject<EntityType<VehicleEntity>> COMANCHE_BEAST = comanche("comanche_beast");
 
     private static RegistryObject<EntityType<VehicleEntity>> comanche(String path) {
@@ -84,6 +100,8 @@ public final class XvpMod {
     private static void setup(FMLCommonSetupEvent event) {
         // SBW resolves the holders when adding containers, after registry binding.
         event.enqueueWork(() -> {
+            Osprey.registerControls();
+            Guidance.register();
             RegisterContainersEvent containers = new RegisterContainersEvent();
             containers.add(KURGANETS);
             containers.add(BORSUK);
@@ -91,6 +109,8 @@ public final class XvpMod {
             containers.add(RAH_66);
             containers.add(ZBD_100);
             containers.add(KF51);
+            containers.add(V22);
+            containers.add(HAWK);
         });
     }
 }

@@ -542,7 +542,7 @@
       "DefaultFireMode": "Semi",
       "AvailableFireModes": "Semi",
       "DefaultZoom": 3,
-      "HeatPerShoot": 0.5,
+      "HeatPerShoot": 0,
       "Spread": 0.5,
       "CrosshairColor": "0xFFC700",
       "Name": "weapon.xvp.kornet",
@@ -587,7 +587,7 @@
         "ViewDirection": "Barrel",
         "BoundUpWithAmmoAmount": true
       },
-      "Crosshair": "@VehicleCommonMissile",
+      "Crosshair": "@VehicleCommonSeekMissile",
       "SoundInfo": {
         "Fire1P": "superbwarfare:bmp_2_missile_fire_1p",
         "Fire3P": "superbwarfare:bmp_2_missile_fire_3p",
@@ -596,7 +596,18 @@
         "Change": "superbwarfare:into_missile"
       },
       "SoundRadius": 12,
-      "Icon": "superbwarfare:textures/overlay/vehicle/weapon/icons/missile_9m113.png"
+      "Icon": "superbwarfare:textures/overlay/vehicle/weapon/icons/missile_9m113.png",
+      "RPM": 1200,
+      "CrosshairZooming": "@VehicleCommonSeekMissile",
+      "SeekWeaponInfo": {
+        "SeekDirection": "Barrel",
+        "CanGuidedByRadar": false,
+        "AffectedByStealthTarget": false,
+        "SeekRange": 256,
+        "SeekAngle": 10,
+        "SeekTime": 0,
+        "OnlyLockEntity": true
+      }
     }
   },
   "HUDColor": "0xFFC700",
