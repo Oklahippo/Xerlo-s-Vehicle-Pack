@@ -1,11 +1,11 @@
 # Xerlo's Vehicle Pack · 得罗载具包 (XVP)
 
-[下载 / Download](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/releases/tag/v0.7.0-mc1.21.1-neoforge) · [更新记录 / Changelog](CHANGELOG.md) · [Blockbench 源文件 / Models](art/README.md)
+[下载 / Download](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/releases/tag/v0.7.1) · [更新记录 / Changelog](CHANGELOG.md) · [Blockbench 源文件 / Models](art/README.md)
 
 | Minecraft | 分支 / Branch | 下载 / Release |
 | --- | --- | --- |
-| 1.20.1 · Forge · Java 17 | [mc/1.20.1-forge](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/tree/mc/1.20.1-forge) | [0.7.0](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/releases/tag/v0.7.0-mc1.20.1-forge) |
-| 1.21.1 · NeoForge · Java 21 | [mc/1.21.1-neoforge](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/tree/mc/1.21.1-neoforge) | [0.7.0](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/releases/tag/v0.7.0-mc1.21.1-neoforge) |
+| 1.20.1 · Forge · Java 17 | [mc/1.20.1-forge](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/tree/mc/1.20.1-forge) | [0.7.1](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/releases/tag/v0.7.1) |
+| 1.21.1 · NeoForge · Java 21 | [mc/1.21.1-neoforge](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/tree/mc/1.21.1-neoforge) | [0.7.1](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/releases/tag/v0.7.1) |
 
 ## 安装 / Installation
 
@@ -23,6 +23,8 @@ All vehicles have interiors. Doors open automatically when parked near a chargin
 
 | 载具 / Vehicle | 座位 / Seats | 武器与操作 / Weapons and controls |
 | --- | ---: | --- |
+| MV-22 鱼鹰 / Osprey | 18 | 加力键（默认左 Ctrl）切换悬停与平飞，停稳后可离座进入机舱。3 号位操作机腹 GAU-17。<br>Use afterburner (Left Ctrl) to switch flight modes. Dismount into the cabin when parked. Seat 3 controls the GAU-17. |
+| 武装鱼鹰 / Osprey Hawk | 18 | 与运输型操作相同，另配机鼻航炮、火箭弹、地狱火和 AIM-9X。<br>Same flight controls, plus a nose cannon, rockets, Hellfires and AIM-9Xs. |
 | KF51 黑豹 / Panther | 3 | 驾驶员控制 130 mm 主炮、同轴机枪和四枚长钉。炮手操作 12.7 mm 武器站。车长按住右键使用周视镜。<br>The driver controls the 130 mm gun, coaxial MG and four Spikes. The gunner operates the 12.7 mm remote station. The commander holds right-click for the panoramic sight. |
 | 米-35M / Mi-35M | 10 | 驾驶员使用火箭弹，武器官控制机炮，两人共用 8 枚导弹。<br>The pilot fires rockets and the gunner controls the cannon. They share eight missiles. |
 | 库尔干人-25 / Kurganets-25 | 11 | 机炮安装在炮塔后半部，两侧各有两枚反坦克导弹。<br>The cannon sits toward the rear of the turret, with two anti-tank missiles on each side. |

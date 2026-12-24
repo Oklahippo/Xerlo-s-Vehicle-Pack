@@ -9,6 +9,9 @@ from zipfile import ZipFile
 ROOT = Path(__file__).resolve().parents[1]
 VEHICLES = {"kurganets_25": (11, 4), "borsuk": (9, 2), "mi_35m": (10, 8), "rah_66": (2, 6), "zbd_100": (6, 6), "kf51": (3, 4)}
 VEHICLES["comanche_beast"] = (2, 6)
+VEHICLES["v_22"] = (18, 0)
+VEHICLES["osprey_hawk"] = (18, 8)
+VEHICLES["mv_75a"] = (14, 3)
 WHEELS = {"kurganets_25": 9, "borsuk": 8, "zbd_100": 8, "kf51": 9}
 
 
@@ -69,7 +72,7 @@ def check(read):
 
     for name, (seats, missiles) in VEHICLES.items():
         recipe_path = f"data/xvp/recipe/{name}.json"
-        if name == "comanche_beast":
+        if name in ("comanche_beast", "mv_75a"):
             try:
                 read(recipe_path)
             except (FileNotFoundError, KeyError):
@@ -100,6 +103,78 @@ def check(read):
         for bone in bones.values():
             assert bone.get("parent", "root") in bones, bone["name"]
         check_geometry(name, bones)
+        if name in ("v_22", "mv_75a", "osprey_hawk"):
+            pilot, copilot = data["Seats"][:2]
+            assert pilot["Position"][0] > 0 > copilot["Position"][0]
+            for seat in (pilot, copilot):
+                assert seat["CameraPos"]["Position"][0] == seat["Position"][0]
+            for index, seat in enumerate(data["Seats"][2:], 2):
+                inward = 90 if seat["Position"][0] > 0 else -90
+                expected = inward if name != "mv_75a" else (180 if index in (4, 5) else -inward)
+                assert seat["Orientation"] == expected and seat["RotateWithVehicle"], (name, index)
+        if name == "mv_75a":
+            rounds = data["Weapons"]["Cannon"]["AmmoType"]
+            assert [entry if isinstance(entry, str) else entry["Ammo"] for entry in rounds] == [
+                "superbwarfare:small_shell_" + kind for kind in ("he", "ap", "gs", "aa")]
+            assert rounds[2]["Override"]["ProjectileAmount"] > 1 and rounds[3]["Override"]["ShellType"] == "AA"
+            for side in ("L", "R"):
+                window = bones[f"move_Door_glass_{side}1"]["cubes"][0]
+                assert set(window["uv"]) == {"east" if window["origin"][0] < 0 else "west"}
+            assert bones["barrel"]["parent"] == "turret"
+            assert [seat.get("Weapons", []) for seat in data["Seats"]] == [
+                ["NSM", "RedWolf"], ["Cannon", "NSM", "RedWolf"], ["SwarmDrone"], ["SwarmDrone"]
+            ] + [[] for _ in range(10)]
+            for key, count in (("NSM", 1), ("RedWolf", 2), ("SwarmDrone", 14)):
+                weapon = data["Weapons"][key]
+                if key in ("NSM", "RedWolf"):
+                    assert weapon["UseNacelleCamera"]
+                assert weapon["SeekWeaponInfo"]["SeekDirection"] == "ClientCamera"
+                for ammo in weapon["AmmoType"]:
+                    if "Override" in ammo:
+                        assert ammo["Override"]["SeekWeaponInfo"]["SeekDirection"] == "ClientCamera"
+                assert weapon["Magazine"] == len(weapon["ShootPos"]["Positions"]) == count
+            for track in load("assets/xvp/poses/mv_75a.json"):
+                assert track["bone"] in bones
+                times = [frame[0] for frame in track["frames"]]
+                assert times == sorted(set(times)) and times[0] == 0 and times[-1] == 1
+            continue
+        if name in ("v_22", "osprey_hawk"):
+            assert bones["move_entry_glass"]["parent"] == "move_door_upper"
+            for track in load("assets/xvp/poses/v_22.json"):
+                assert track["bone"] in bones and len(track["frames"]) > 1
+            assert data["EngineType"] == "Helicopter"
+            for side in ("L", "R"):
+                assert bones[f"move_rotor_{side}"]["parent"] == f"mast_{side}"
+                assert bones[f"mast_{side}"]["parent"] == f"move_nacelle_{side}"
+            assert data["PassengerWeaponStationControllerIndex"] == 2
+            assert data["Seats"][2]["Weapons"] == ["PassengerMachineGun"]
+            assert data["Weapons"]["PassengerMachineGun"]["ShootPos"]["Transform"] == "WeaponStationBarrel"
+            assert bones["move_idws_spin"]["parent"] == "move_idws_pitch"
+            assert len(bones["move_idws_spin"]["poly_mesh"]["polys"]) == 6 * 8 + 3 * 10
+            assert len(bones["move_idws_pitch"]["poly_mesh"]["polys"]) == 2 * 10
+            assert bones["move_idws_pitch"]["parent"] == "move_idws_yaw"
+            pivot = bones["move_idws_pitch"]["pivot"]
+            assert bones["move_idws_spin"]["pivot"] == pivot
+            assert pivot[0] > 0 and pivot[0] / 16 == data["PassengerWeaponStationBarrelPos"][0]
+            assert bones["move_idws_yaw"]["parent"] == "root"
+            assert not any(seat["Weapons"] for seat in data["Seats"][3:])
+            if name == "v_22":
+                assert set(data["Weapons"]) == {"PassengerMachineGun"}
+                continue
+
+        if name in ("kurganets_25", "rah_66", "comanche_beast", "osprey_hawk", "mi_35m"):
+            key = "Missile" if name == "kurganets_25" else "DriverMissile"
+            weapon = data["Weapons"][key]
+            assert weapon["SeekWeaponInfo"]["SeekTime"] == 0
+            base = data["Weapons"]["@Missile"] if name == "mi_35m" else weapon
+            assert base["Projectile"] == "superbwarfare:wire_guide_missile"
+            assert base["AmmoType"] == "superbwarfare:medium_anti_ground_missile"
+            if name != "mi_35m":
+                assert base["RPM"] == 1200 and base["HeatPerShoot"] == 0
+        if name in ("borsuk", "kf51"):
+            spike = data["Weapons"]["Missile"]
+            assert spike["AmmoType"] == spike["Projectile"] == "superbwarfare:javelin_missile"
+            assert (spike["Damage"], spike["ExplosionDamage"], spike["ExplosionRadius"]) == (650, 120, 9)
 
         def stores(key, prefix, count):
             weapon = data["Weapons"][key]
@@ -108,6 +183,27 @@ def check(read):
             for index in range(count):
                 assert f"move_{prefix}{index}" in bones, (name, prefix, index)
 
+        if name == "osprey_hawk":
+            lens = bones["nose_sensor"]["pivot"]
+            assert abs(lens[2] - bones["turret"]["pivot"][2]) < .001
+            assert abs(copilot["CameraPos"]["ZoomPosition"][1] - lens[1] / 16) < .001
+            for index, side in enumerate("LR"):
+                assert abs(bones[f"move_air{index}"]["pivot"][0]) > abs(bones[f"9X_rail_{side}"]["pivot"][0])
+            assert data["TurretControllerIndex"] == 1 and bones["barrel"]["parent"] == "turret"
+            assert bones["move_cluster"]["parent"] == "barrel"
+            assert pilot["Weapons"] == ["Rocket", "DriverMissile", "AirMissile"]
+            assert copilot["Weapons"] == ["Cannon", "DriverMissile", "AirMissile"]
+            stores("DriverMissile", "at", missiles)
+            for key in ("DriverMissile", "AirMissile"):
+                assert not data["Weapons"][key]["UseNacelleCamera"]
+            stores("AirMissile", "air", 2)
+            stores("Rocket", "rocket", 38)
+            for weapon in ("Rocket", "AirMissile", "DriverMissile"):
+                points = data["Weapons"][weapon]["ShootPos"]["Positions"]
+                assert all(point and len(point) == 3 for point in points)
+                assert len(set(map(tuple, points))) == len(points)
+                assert all(point[0] * (-1) ** index > 0 for index, point in enumerate(points))
+            continue
         if name in ("rah_66", "comanche_beast"):
             winged = name == "comanche_beast"
             assert ("06_stub_wings" in bones) == winged
@@ -146,7 +242,7 @@ def check(read):
                 spec = data["Weapons"][weapon]
                 if prefix != "rocket":
                     assert spec["SeekWeaponInfo"]["OnlyLockEntity"]
-                    assert spec["Projectile"] != "superbwarfare:wire_guide_missile"
+                    assert (spec["Projectile"] == "superbwarfare:wire_guide_missile") == (weapon == "DriverMissile")
                 for i, pos in enumerate(spec["ShootPos"]["Positions"]):
                     mount = bones[f"move_{prefix}{i}"]
                     if prefix == "at":
@@ -230,11 +326,11 @@ def check(read):
                 assert view["Position"][1] < 1.84 and view["ZoomPosition"][1] > 3.5
             drone = data["Weapons"]["SwarmDrone"]
             assert drone["Magazine"] == 2 and drone["AmmoType"][0]["Ammo"] == "superbwarfare:swarm_drone"
-            assert missile["AmmoType"][0]["Ammo"] == "superbwarfare:medium_anti_ground_missile"
-            assert 600 < missile["Damage"] < drone["Damage"] < 1100
+            assert missile["AmmoType"][0]["Ammo"] == "superbwarfare:javelin_missile"
+            assert missile["Damage"] == drone["Damage"] == 650
             assert drone["EmptyReloadTime"] >= 109 + 28
             for weapon in (missile, drone):
-                assert (weapon["ExplosionDamage"], weapon["ExplosionRadius"]) == (60, 8)
+                assert (weapon["ExplosionDamage"], weapon["ExplosionRadius"]) == (120, 9)
             assert bones["barrel"]["parent"] == "turret"
             assert missile["ShootPos"]["Directions"] == [[0, 1, 0]]
             for weapon, suffixes in ((missile, [f"round{i}" for i in range(6)]),

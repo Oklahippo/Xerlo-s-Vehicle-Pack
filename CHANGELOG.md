@@ -1,5 +1,15 @@
 # 版本记录 / Changelog
 
+## [0.7.1](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/releases/tag/v0.7.1) · Forge 1.20.1 / NeoForge 1.21.1 · SBW 0.8.9.2
+
+新增 MV-22 运输鱼鹰和 Osprey Hawk 武装鱼鹰，均为 18 座。驾驶员按 SBW 加力键（默认左 Ctrl）切换悬停与平飞。停稳后可离座进入机舱，3 号位控制可收放的机腹 GAU-17。
+
+调整导弹锁定和失锁逻辑，以及 ZBD100 无人机的飞行与装填。修正武装鱼鹰的灰色涂装和机身两侧穿模。
+
+Adds the 18-seat MV-22 and Osprey Hawk. Use the SBW afterburner key (Left Ctrl by default) to switch between hover and forward flight. Dismount into the cabin when parked. Seat 3 operates the retractable GAU-17.
+
+Updates missile lock behavior and ZBD100 drone flight and reloads. Fixes Hawk paint and hull clipping.
+
 ## [0.7.0 · MC 1.21.1 NeoForge](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/releases/tag/v0.7.0-mc1.21.1-neoforge)
 
 - 与 1.20.1 Forge 版同步：新增 KF51 和科曼奇，更新全车烘焙、ZBD100 无人机部署及地面目标锁定。

@@ -4,13 +4,13 @@ package tech.xvp;
 import com.atsuishio.superbwarfare.api.event.RegisterContainersEvent;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /** Registers the vehicle types and their SBW creative inventory containers. */
@@ -28,6 +28,22 @@ public final class XvpMod {
             vehicle("mi_35m", 3.3f, 3.8f);
 
     static final DeferredHolder<EntityType<?>, EntityType<VehicleEntity>> RAH_66 = comanche("rah_66");
+    static final DeferredHolder<EntityType<?>, EntityType<VehicleEntity>> MV75 =
+            TYPES.register("mv_75a", () -> EntityType.Builder
+                    .<VehicleEntity>of(Mv75::new, MobCategory.MISC)
+                    .sized(3.5f, 3.6f).setTrackingRange(512).setUpdateInterval(1)
+                    .fireImmune().build(ID + ":mv_75a"));
+
+    static final DeferredHolder<EntityType<?>, EntityType<VehicleEntity>> HAWK =
+            TYPES.register("osprey_hawk", () -> EntityType.Builder
+                    .<VehicleEntity>of(OspreyHawk::new, MobCategory.MISC)
+                    .sized(3.6f, 4.25f).setTrackingRange(512).setUpdateInterval(1)
+                    .fireImmune().build(ID + ":osprey_hawk"));
+    static final DeferredHolder<EntityType<?>, EntityType<VehicleEntity>> V22 =
+            TYPES.register("v_22", () -> EntityType.Builder
+                    .<VehicleEntity>of(Osprey::new, MobCategory.MISC)
+                    .sized(3.6f, 4.25f).setTrackingRange(512).setUpdateInterval(1)
+                    .fireImmune().build(ID + ":v_22"));
     static final DeferredHolder<EntityType<?>, EntityType<VehicleEntity>> COMANCHE_BEAST = comanche("comanche_beast");
 
     private static DeferredHolder<EntityType<?>, EntityType<VehicleEntity>> comanche(String path) {
@@ -66,6 +82,7 @@ public final class XvpMod {
 
     public XvpMod(IEventBus bus) {
         TYPES.addAlias(ResourceLocation.fromNamespaceAndPath(ID, "abd_100"), ZBD_100.getId());
+        bus.addListener(Osprey::registerControls);
         TYPES.register(bus);
         bus.addListener(XvpMod::setup);
     }
@@ -92,6 +109,8 @@ public final class XvpMod {
             containers.add(RAH_66);
             containers.add(ZBD_100);
             containers.add(KF51);
+            containers.add(V22);
+            containers.add(HAWK);
         });
     }
 }

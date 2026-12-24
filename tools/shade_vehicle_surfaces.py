@@ -60,6 +60,9 @@ def free_strip(model, width, height, strip_width, strip_height):
 
 
 PAINT = {
+    'v_22': '7e95a9 738b9f 536b80',
+    'osprey_hawk': '7e95a9 738b9f 536b80',
+    'mv_75a': 'd5d8d4 cdd1ce acb4b6 a2abad',
     'kurganets_25': '666c55 606650 5b614c 6c725a 535b47 797f65',
     'borsuk': '838570 959782 71745f 565946',
     'zbd_100': 'dfc598 c4a77c 817460 626b37 93896f',

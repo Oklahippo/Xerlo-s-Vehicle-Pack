@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "tech.xvp.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["CabinCollisionMixin", "CabinPushMixin", "BankRecoveryMixin", "WireAimMixin", "SwarmPathMixin"],
+  "client": ["TransportHudMixin", "HellfireLockMixin", "InstantLockMixin", "PilotCameraMixin"],
+  "injectors": {"defaultRequire": 1}
+}

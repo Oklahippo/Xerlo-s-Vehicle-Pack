@@ -43,3 +43,6 @@ type = "required"
 versionRange = "[5.0,)"
 ordering = "AFTER"
 side = "BOTH"
+
+[[mixins]]
+config = "xvp.mixins.json"

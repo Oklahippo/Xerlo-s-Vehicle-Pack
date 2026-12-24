@@ -1,0 +1,14 @@
+{
+  "type": "superbwarfare:vehicle_assembling",
+  "category": "aircraft",
+  "inputs": [
+    "8 #c:storage_blocks/steel",
+    "2 superbwarfare:medium_battery_pack",
+    "3 superbwarfare:wheel",
+    "2 superbwarfare:large_propeller",
+    "2 superbwarfare:large_motor"
+  ],
+  "result": {
+    "entity": "xvp:v_22"
+  }
+}

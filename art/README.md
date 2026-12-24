@@ -2,6 +2,9 @@
 
 | 载具 / Vehicle | Blockbench 工程 / Project |
 | --- | --- |
+| MV-22 Detail | [MV-22_Detail.bbmodel](v_22/MV-22_Detail.bbmodel) |
+| Osprey Hawk | [Osprey_Hawk.bbmodel](v_22/Osprey_Hawk.bbmodel) |
+| MV-75A v06 | [MV75A_v06.bbmodel](mv_75a/MV75A_v06.bbmodel) |
 | KF51 Panther V4 | [KF51_Panther_v4.bbmodel](kf51/KF51_Panther_v4.bbmodel) |
 | Borsuk V7 | [borsuk.bbmodel](borsuk/borsuk.bbmodel) |
 | 米-35M V8 / Mi-35M V8 | [Mi-35M-Hybrid.bbmodel](mi_35m/Mi-35M-Hybrid.bbmodel) |
