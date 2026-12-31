@@ -8,6 +8,8 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
+from check_pair import content
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -16,7 +18,7 @@ def hashes(root):
     for base in ("art/shading_baseline", "src/main/resources"):
         for path in (root / base).rglob("*"):
             if path.is_file():
-                result[path.relative_to(root)] = sha256(path.read_bytes()).digest()
+                result[path.relative_to(root)] = sha256(content(path.name, path.read_bytes())).digest()
     return result
 
 
