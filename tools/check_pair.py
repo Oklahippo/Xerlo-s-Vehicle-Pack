@@ -44,6 +44,11 @@ def collect(root, subtree):
     return {path.relative_to(base).as_posix(): path for path in base.rglob("*") if path.is_file()}
 
 
+def content(name, data):
+    """Git checkouts may use CRLF while source archives use LF. Binary assets stay exact."""
+    return data.replace(b"\r\n", b"\n") if name.endswith(".json") else data
+
+
 def compare_data(forge, neo, report):
     for folder in ("data/xvp/sbw", "assets/xvp"):
         one, two = [collect(root, folder) for root in (forge, neo)]
@@ -51,7 +56,7 @@ def compare_data(forge, neo, report):
             report.require(False, f"Missing counterpart {folder}/{key}")
         for key in sorted(one.keys() & two.keys()):
             left, right = one[key].read_bytes(), two[key].read_bytes()
-            if left == right:
+            if content(key, left) == content(key, right):
                 continue
             if key.endswith(".json") and json.loads(left) == json.loads(right):
                 report.warn(f"Formatting differs: {folder}/{key}")
@@ -157,9 +162,11 @@ def check_branch(root, label, version, jars, report, *, sources_only=False, arti
             for name in sorted(packaged ^ project.keys()):
                 report.require(False, f"{label} archive inventory {name}")
             for name in sorted(packaged & project.keys()):
-                report.require(pack.read(name) == project[name].read_bytes(), f"{label} stale file {name}")
+                report.require(content(name, pack.read(name)) == content(name, project[name].read_bytes()),
+                               f"{label} stale file {name}")
         source_mixins = (base / "xvp.mixins.json").read_bytes()
-        report.require(pack.read("xvp.mixins.json") == source_mixins, f"{label} mixin config mismatch")
+        report.require(content("xvp.mixins.json", pack.read("xvp.mixins.json")) == content("xvp.mixins.json", source_mixins),
+                       f"{label} mixin config mismatch")
         mixins = json.loads(source_mixins)
         for cls in mixins["mixins"] + mixins["client"]:
             name = (mixins["package"] + "." + cls).replace(".", "/") + ".class"
