@@ -7,10 +7,6 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.util.Mth;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
@@ -34,17 +30,6 @@ final class Comanche extends XvpVehicle {
 
     boolean hasStubWings() {
         return getType() == XvpMod.COMANCHE_BEAST.get();
-    }
-
-    @Override
-    public ItemStack getPickResult() {
-        return hasStubWings() ? ItemStack.EMPTY : super.getPickResult();
-    }
-
-    @Override
-    public InteractionResult onCrowbarInteract(ItemStack stack, Player player, InteractionHand hand) {
-        if (hasStubWings() && player.isShiftKeyDown()) return InteractionResult.FAIL;
-        return super.onCrowbarInteract(stack, player, hand);
     }
 
     @Override

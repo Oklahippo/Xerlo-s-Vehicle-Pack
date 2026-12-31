@@ -1,11 +1,11 @@
 # Xerlo's Vehicle Pack · 得罗载具包 (XVP)
 
-[下载 / Download](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/releases/tag/v0.7.1) · [更新记录 / Changelog](CHANGELOG.md) · [Blockbench 源文件 / Models](art/README.md)
+[下载 / Download](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/releases/tag/v0.7.2) · [更新记录 / Changelog](CHANGELOG.md) · [Blockbench 源文件 / Models](art/README.md)
 
 | Minecraft | 分支 / Branch | 下载 / Release |
 | --- | --- | --- |
-| 1.20.1 · Forge · Java 17 | [mc/1.20.1-forge](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/tree/mc/1.20.1-forge) | [0.7.1](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/releases/tag/v0.7.1) |
-| 1.21.1 · NeoForge · Java 21 | [mc/1.21.1-neoforge](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/tree/mc/1.21.1-neoforge) | [0.7.1](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/releases/tag/v0.7.1) |
+| 1.20.1 · Forge · Java 17 | [mc/1.20.1-forge](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/tree/mc/1.20.1-forge) | [0.7.2](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/releases/tag/v0.7.2) |
+| 1.21.1 · NeoForge · Java 21 | [mc/1.21.1-neoforge](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/tree/mc/1.21.1-neoforge) | [0.7.2](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/releases/tag/v0.7.2) |
 
 ## 安装 / Installation
 
@@ -75,16 +75,17 @@ In seats 2–5, right-click for the rooftop view. Select a weapon and hold **X**
 /summon xvp:kf51 ~ ~1 ~
 ~~~
 
-## 开发版 / Development build
-
-以下载具在 0.7.2-dev.10 中可用。 / These vehicles are available in 0.7.2-dev.10.
+## 0.7.2 新增载具 / New vehicles in 0.7.2
 
 | 载具 / Vehicle | 操作 / Controls | 召唤 / Summon |
 | --- | --- | --- |
-| M1E3 艾布拉姆斯 / Abrams | 1 号位驾驶，操作 120 毫米主炮和同轴机枪。2 号位操作 40 毫米 Mk 19 和单发标枪，按住 X 锁定地面目标。3 号位只负责观察。2、3 号位默认在舱内，按住右键分别使用武器站瞄具和周视镜。<br>Seat 1 drives and operates the 120 mm gun and coaxial MG. Seat 2 controls the 40 mm Mk 19 and a single Javelin. Hold X to lock a ground target. Seat 3 observes. From the cabin, hold right-click for the weapon sight in seat 2 or the panoramic sight in seat 3. | `/summon xvp:m1e3` |
-| F-35B 闪电 II / Lightning II | 单座，左 Ctrl 切换垂直飞行和平飞。野兽挂载包括航炮吊舱、两枚 AIM-9X、两枚 AIM-120 和六枚 Mk 82。内舱自动开门。<br>One pilot. Use the afterburner key (Left Ctrl) to switch flight modes. Beast Mode carries a gun pod, two AIM-9Xs, two AIM-120s and six Mk 82s. The bays open automatically. | `/summon xvp:f_35b` |
+| F-35B 闪电 II / Lightning II | 单座，左 Ctrl 切换飞行模式。挂载航炮吊舱、两枚 AIM-9X、两枚 AIM-120、四枚 JDAM 和四枚 SDB2。<br>One pilot. Left Ctrl switches flight modes. Carries a gun pod, two AIM-9Xs, two AIM-120s, four JDAMs and four SDB2s. | `/summon xvp:f_35b` |
 | LY-1 激光防空车 / Laser air defense vehicle | 四座。仅驾驶员操作激光。按住右键切换到车顶镜头，用切换弹种键选择光棱坦克的单发或连续模式。<br>Four seats. Only the driver controls the laser. Hold right-click for the roof sight. Use the ammo switch key to select the Prism Tank’s single-shot or continuous beam. | `/summon xvp:ly_1` |
 | 787 工程 / Object 787 | 三座。驾驶员操作交替开火的双机炮和火箭弹，车长操作机枪。<br>Three seats. The driver controls the alternating twin cannons and rockets. The commander operates the machine gun. | `/summon xvp:object_787` |
+
+F-35B 选中炸弹后，按住 X 沿机头方向锁定，右键可切到落点视角。用开火键投弹。JDAM 锁坐标，SDB2 还可锁地面载具。无锁定时自由投放，投放后可松开 X。
+
+With a bomb selected, hold X to mark a target ahead or right-click for the impact view. Press fire to release. JDAM accepts coordinates. SDB2 also tracks ground vehicles. Both can free-fall without a lock. You can release X after dropping a bomb.
 
 ## 计划 / Plans
 

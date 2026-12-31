@@ -25,7 +25,7 @@ final class ComancheAnimation {
 
     static void apply(Comanche vehicle, VehicleModelInstance model, float partial, float open) {
         for (Track track : TRACKS) {
-            var bone = model.getBone(track.bone());
+            var bone = VehicleMotion.visualPart(model, track.bone());
             if (bone == null) continue;
             float[][] frames = track.frames();
             float time = switch (track.action()) {

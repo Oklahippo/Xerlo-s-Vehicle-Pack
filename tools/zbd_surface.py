@@ -15,7 +15,7 @@ def optimize(rel,doc,original):
      (x,y),(r,b)=zip(*(sorted((u,u+d)) for u,d in zip(f['uv'],f['uv_size'])))
      return alpha.crop((math.floor(x),math.floor(y),math.ceil(r),math.ceil(b))).getextrema()[0]==255
     def read(f):return json.loads(Path(f).read_bytes())
-    
+
     bones=doc['minecraft:geometry'][0]['bones']
     orig={b['name']:b for b in original['minecraft:geometry'][0]['bones']}
     def rotation(c):
@@ -91,7 +91,7 @@ def optimize(rel,doc,original):
       stats[k.key]+=len(remove)
     for blocks in groups.values():process(blocks)
     print('removed',sum(stats.values()),stats.most_common(12))
-    
+
     from PIL import ImageDraw
     from copy import deepcopy
     from math import ceil,floor
@@ -100,7 +100,8 @@ def optimize(rel,doc,original):
     draw=ImageDraw.Draw(occupied)
     def mark(points):
      x,y=zip(*points);draw.rectangle((floor(min(x))-4,floor(min(y))-4,ceil(max(x))+4,ceil(max(y))+4),fill=255)
-    for f in [*Path(rel,'models/bedrock').rglob('zbd_100.*geo.json'),*Path(rel,'models/bedrock/projectile').glob('*.geo.json')]:
+    # Old LODs are outputs. Including their UVs reserves last run's wheel slots.
+    for f in [model,*Path(rel,'models/bedrock/projectile').glob('*.geo.json')]:
      for b in read(f)['minecraft:geometry'][0]['bones']:
       for c in b.get('cubes',[]):
        for side in c['uv'].values():
@@ -140,4 +141,3 @@ def optimize(rel,doc,original):
        for v in q:v[i]=ids.setdefault(v[i],len(ids))
       m[k]=[m[k][j] for j in ids]
     im.save(tex)
-

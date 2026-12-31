@@ -214,6 +214,45 @@ def remap(face, mesh, tile, size):
         mesh['uvs'].append([horizontal, 1 - vertical])
 
 
+def fit_transport(model):
+    """Apply the transport's Blockbench finishing pass after atlas allocation."""
+    bones = model["bones"]
+    by_name = {b["name"]: b for b in bones}
+    # The port door glass must be drawn with its parent, before the lower door.
+    glass = by_name["move_entry_glass"]
+    bones.remove(glass)
+    bones.insert(bones.index(by_name[glass["parent"]]) + 1, glass)
+    # These duplicated jambs and cabin rails intersect the finished inner skins.
+    # Keep them in the shading baseline so the UV tiles are allocated identically.
+    for name, sizes in (
+        ("cockpit", {(1.361702, 25.106383, 1.617021), (2.127659, 1.361702, 8.096289)}),
+        ("cargo_shell", {(1.106383, .893617, 117.217931)}),
+    ):
+        cubes = by_name[name]["cubes"]
+        kept = [c for c in cubes if tuple(c["size"]) not in sizes]
+        if len(cubes) - len(kept) != 4:
+            raise ValueError(f"MV-22 {name} changed. Review the door frames and cabin rails.")
+        by_name[name]["cubes"] = kept
+
+    # Match the fitted Bedrock mesh convention without touching face order.
+    # Compact by value so unused pre-bake UVs never make it into the game.
+    size = [model["description"]["texture_" + axis] for axis in ("width", "height")]
+    for bone in bones:
+        mesh = bone.get("poly_mesh")
+        if not mesh:
+            continue
+        if not mesh["normalized_uvs"]:
+            raise ValueError(f"Expected raw normalized UVs in {bone['name']}")
+        for i, (key, scale) in enumerate((("positions", (1, 1, 1)), ("normals", (-1, -1, -1)), ("uvs", size))):
+            indices = {}
+            for face in mesh["polys"]:
+                for vertex in face:
+                    point = tuple(round(x * s, 6) for x, s in zip(mesh[key][vertex[i]], scale, strict=True))
+                    vertex[i] = indices.setdefault(point, len(indices))
+            mesh[key] = list(indices)
+        mesh["normalized_uvs"] = False
+
+
 def bake(name, source, output):
     geometry = f'models/bedrock/vehicle/{name}.geo.json'
     texture = f'textures/bedrock/vehicle/{name}.png'
@@ -321,6 +360,8 @@ def bake(name, source, output):
     if name in ("v_22", "osprey_hawk"):
         from osprey_idws import build
         build(model["bones"], image)
+    if name == "v_22":
+        fit_transport(model)
     save(output / geometry, document)
     (output / texture).parent.mkdir(parents=True, exist_ok=True)
     image.save(output / texture)

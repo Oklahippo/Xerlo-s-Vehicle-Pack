@@ -42,7 +42,15 @@ final class GuidedBomb extends AerialBombEntity implements BasicGeoProjectileEnt
             };
             default -> false;
         };
-        return ground && SeekTool.IN_HEIGHT_RANGE.test(vehicle, 0.0, 2.0);
+        if (!ground) return false;
+        // SBW starts scanning below getOnPos(), missing the deck of a one-block bridge.
+        // Only inspect loaded terrain, then retain SBW's existing height tolerance.
+        var surface = vehicle.getOnPos();
+        var world = vehicle.level();
+        if (world.hasChunkAt(surface) && !world.getBlockState(surface).getCollisionShape(world, surface).isEmpty()) {
+            return true;
+        }
+        return SeekTool.IN_HEIGHT_RANGE.test(vehicle, 0.0, 2.0);
     }
 
     @Override

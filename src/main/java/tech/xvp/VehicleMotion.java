@@ -1,6 +1,8 @@
 package tech.xvp;
 
 import com.atsuishio.superbwarfare.client.model.entity.VehicleModelInstance;
+import com.github.mcmodderanchor.simplebedrockmodel.v2.common.model.baked.BakedBoneDefinition;
+import com.github.mcmodderanchor.simplebedrockmodel.v2.common.model.runtime.BoneState;
 import com.google.gson.Gson;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -14,9 +16,18 @@ import java.util.stream.Collectors;
 import net.minecraft.util.Mth;
 
 final class VehicleMotion {
+    /** Skip interpolation for empty visual subtrees. Keep models with external locators intact. */
+    static BoneState visualPart(VehicleModelInstance model, String name) {
+        var part = model.getBone(name);
+        if (part != null && part.definition() instanceof BakedBoneDefinition bone
+                && !bone.hasQuadsInTree() && !bone.hasVerticesInTree()
+                && model.baseModel().locators().length == 0) return null;
+        return part;
+    }
+
     private record Track(String action, String bone, String channel, float[][] frames) {
         void apply(VehicleModelInstance model, float phase) {
-            var state = model.getBone(bone);
+            var state = visualPart(model, bone);
             if (state == null) return;
             int index = 1;
             while (index < frames.length - 1 && frames[index][0] < phase) index++;

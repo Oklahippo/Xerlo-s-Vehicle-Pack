@@ -98,7 +98,7 @@ tasks.processResources {
     filteringCharset = "UTF-8"
     val values = project.properties.filterKeys { it.startsWith("mod_") || it.endsWith("_version_range") }
     inputs.properties(values)
-    filesMatching("META-INF/mods.toml") { expand(values) }
+    filesMatching(listOf("META-INF/mods.toml", "XVP.md")) { expand(values) }
 }
 tasks.jar {
     manifest.attributes["MixinConfigs"] = "xvp.mixins.json"

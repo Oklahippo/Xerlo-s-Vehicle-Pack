@@ -112,6 +112,8 @@ for index, (cabin, lateral, height, depth) in enumerate(sorted(seats, key=lambda
     vehicle["Seats"].append(seat)
 if hawk:
     from hawk_stores import configure
+    # Reinstall IDWS after the Hawk-specific loadout, just as on first export.
+    vehicle = {key: value for key, value in vehicle.items() if not key.startswith("PassengerWeaponStation")}
     configure(vehicle, weapons, bones)
     path = path.with_name(vehicle_id + ".json")
     save(assets / f"sbw/vehicles/{vehicle_id}.json", dict(Models=[dict(

@@ -315,11 +315,16 @@ public final class Client {
     @EventBusSubscriber(modid = XvpMod.ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
     public static final class Renderers {
         @SubscribeEvent
+        public static void reload(net.minecraftforge.client.event.RegisterClientReloadListenersEvent event) {
+            event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) HullMaterial::reload);
+        }
+
+        @SubscribeEvent
         public static void register(EntityRenderersEvent.RegisterRenderers event) {
             event.registerEntityRenderer(XvpMod.ZBD_100.get(), ctx -> new Tracks(ctx, Tracks.ZBD100));
-            event.registerEntityRenderer(XvpMod.KF51.get(), ctx -> new Tracks(ctx, Tracks.KF51));
-            event.registerEntityRenderer(XvpMod.OBJECT_787.get(), ctx -> new Tracks(ctx, Tracks.OBJECT_787));
-            event.registerEntityRenderer(XvpMod.M1E3.get(), ctx -> new Tracks(ctx, Tracks.ABRAMS));
+            event.registerEntityRenderer(XvpMod.KF51.get(), ctx -> new Tracks(ctx, Tracks.KF51, HullMaterial.KF51));
+            event.registerEntityRenderer(XvpMod.OBJECT_787.get(), ctx -> new Tracks(ctx, Tracks.OBJECT_787, HullMaterial.OBJECT_787));
+            event.registerEntityRenderer(XvpMod.M1E3.get(), ctx -> new Tracks(ctx, Tracks.ABRAMS, HullMaterial.M1E3));
             var atlas = new ResourceLocation(XvpMod.ID, "textures/bedrock/vehicle/zbd_100.png");
             for (var bomb : List.of(XvpMod.JDAM.get(), XvpMod.SDB2.get())) {
                 event.registerEntityRenderer(bomb, ctx -> new BasicProjectileRenderer<GuidedBomb>(ctx) {
@@ -343,7 +348,7 @@ public final class Client {
             event.registerEntityRenderer(XvpMod.COMANCHE_BEAST.get(), Moving::new);
             event.registerEntityRenderer(XvpMod.MI_35M.get(), Moving::new);
             event.registerEntityRenderer(XvpMod.BORSUK.get(), ctx -> new Tracks(ctx, Tracks.BORSUK));
-            event.registerEntityRenderer(XvpMod.KURGANETS.get(), ctx -> new Tracks(ctx, Tracks.KURGANETS));
+            event.registerEntityRenderer(XvpMod.KURGANETS.get(), ctx -> new Tracks(ctx, Tracks.KURGANETS, HullMaterial.KURGANETS));
         }
     }
 
@@ -367,9 +372,10 @@ public final class Client {
     }
 
     private static class Moving extends BasicVehicleRenderer {
+        private static final String[] IDWS_PARTS = {"move_idws_yaw", "move_idws_sensor"};
         private static final String[] PANES = {
-            "pane_glass_front", "pane_glass_rear", "pane_nose_hatch", "pane_pilot_hatch",
-            "pane_hull", "pane_door_upper_port", "pane_door_upper_starboard"
+            "move_pane_glass_front", "move_pane_glass_rear", "move_pane_nose_hatch", "move_pane_pilot_hatch",
+            "move_pane_hull", "move_pane_door_upper_port", "move_pane_door_upper_starboard"
         };
 
         @Override
@@ -396,23 +402,16 @@ public final class Client {
 
         /** SBW preserves move_ bones during baking. Angles here use model-local degrees. */
         private static void rotate(VehicleModelInstance model, String name, float x, float y, float z) {
-            var bone = model.getBone("move_" + name);
+            var bone = model.getBone(name);
             if (bone != null) {
                 bone.rotation.rotateXYZ(x * Mth.DEG_TO_RAD, y * Mth.DEG_TO_RAD, z * Mth.DEG_TO_RAD);
             }
         }
 
         private static void show(VehicleModelInstance model, String name, boolean visible) {
-            var bone = model.getBone("move_" + name);
+            var bone = model.getBone(name);
             if (bone != null) {
                 bone.visible = visible;
-            }
-        }
-
-        /** SBW fires index ammo - 1. Each visible bone must match the same ShootPos index. */
-        private static void stores(VehicleModelInstance model, String prefix, int capacity, int ammo) {
-            for (int i = 0; i < capacity; i++) {
-                show(model, prefix + i, i < ammo);
             }
         }
 
@@ -421,7 +420,7 @@ public final class Client {
                                              PoseStack stack, float yaw, float partialTick) {
             super.transformCustomModelPart(entity, model, stack, yaw, partialTick);
             if (entity instanceof Ly1 truck) {
-                show(model, "detail0", true);
+                show(model, "move_detail0", true);
                 animateTruck(truck, model, partialTick, truck.doorProgress(partialTick));
                 return;
             }
@@ -436,13 +435,13 @@ public final class Client {
                 boolean inside = !camera.isDetached() && camera.getEntity() != null
                         && camera.getEntity().getVehicle() == vehicle;
                 boolean detail = inside || open > 0;
-                show(model, "detail0", detail);
-                if (vehicle instanceof Kf51 || vehicle instanceof Zbd100) show(model, "detail1", detail);
+                show(model, "move_detail0", detail);
+                if (vehicle instanceof Kf51 || vehicle instanceof Zbd100) show(model, "move_detail1", detail);
             } else {
-                show(model, "detail0", true);
+                show(model, "move_detail0", true);
                 if (vehicle instanceof Osprey) {
-                    show(model, "detail1", true);
-                    show(model, "detail2", true);
+                    show(model, "move_detail1", true);
+                    show(model, "move_detail2", true);
                 }
             }
             if (vehicle instanceof F35B lightning) {
@@ -452,16 +451,16 @@ public final class Client {
                 animateAbrams(abrams, model, partialTick, open);
             } else if (vehicle instanceof Object787 gadyuka) {
                 Object787Animation.apply(gadyuka, model, partialTick, open);
-                stores(model, "rocket", 12, vehicle.getAmmoCount("Rocket"));
+                StoreBank.ROCKET_12.apply(model, vehicle);
                 var camera = Minecraft.getInstance().gameRenderer.getMainCamera();
                 boolean interior = open > 0 || !camera.isDetached() && camera.getEntity() != null
                         && camera.getEntity().getVehicle() == vehicle;
-                show(model, "driver_interior", interior);
-                show(model, "commander_interior", interior);
-                show(model, "gunner_interior", interior);
+                show(model, "move_driver_interior", interior);
+                show(model, "move_commander_interior", interior);
+                show(model, "move_gunner_interior", interior);
             } else if (vehicle instanceof Kf51 panther) {
                 Kf51Animation.apply(panther, model, partialTick, open);
-                stores(model, "round", 4, vehicle.getAmmoCount("Missile"));
+                StoreBank.ROUND_4.apply(model, vehicle);
                 var player = Minecraft.getInstance().player;
                 if (player != null && player.getVehicle() == panther && panther.getSeatIndex(player) == 1
                         && ClientEventHandler.zoomVehicle) {
@@ -469,44 +468,44 @@ public final class Client {
                 }
             } else if (vehicle instanceof Zbd100 zbd) {
                 ZbdAnimation.apply(zbd, model, partialTick, open);
-                stores(model, "round", 6, zbd.getAmmoCount("Missile"));
-                show(model, "drone_L", zbd.droneVisible(false));
-                show(model, "drone_R", zbd.droneVisible(true));
+                StoreBank.ROUND_6.apply(model, zbd);
+                show(model, "move_drone_L", zbd.droneVisible(false));
+                show(model, "move_drone_R", zbd.droneVisible(true));
             } else if (vehicle instanceof Mv75 valor) {
                 TiltrotorAnimation.apply(valor, model, partialTick, open);
-                show(model, "nsm", valor.getAmmoCount("NSM") > 0);
-                stores(model, "wolf", 2, valor.getAmmoCount("RedWolf"));
+                show(model, "move_nsm", valor.getAmmoCount("NSM") > 0);
+                StoreBank.WOLF.apply(model, valor);
             } else if (vehicle instanceof Osprey osprey) {
                 animateOsprey(osprey, model, partialTick, open);
                 if (osprey instanceof OspreyHawk hawk) {
-                    rotate(model, "cluster", 0, 0, hawk.cannonSpin(partialTick));
-                    stores(model, "rocket", 38, hawk.getAmmoCount("Rocket"));
-                    stores(model, "at", 8, hawk.getAmmoCount("DriverMissile"));
-                    stores(model, "air", 2, hawk.getAmmoCount("AirMissile"));
+                    rotate(model, "move_cluster", 0, 0, hawk.cannonSpin(partialTick));
+                    StoreBank.ROCKET_38.apply(model, hawk);
+                    StoreBank.AT_8.apply(model, hawk);
+                    StoreBank.AIR.apply(model, hawk);
                 }
             } else if (vehicle instanceof Comanche comanche) {
                 animateComanche(comanche, model, partialTick, open);
-                rotate(model, "feed_main", 0, 0, comanche.cannonSpin(partialTick));
+                rotate(model, "move_feed_main", 0, 0, comanche.cannonSpin(partialTick));
             } else if (vehicle.getType() == XvpMod.MI_35M.get()) {
                 animateHelicopter(vehicle, model, partialTick, open);
             } else if (vehicle.getType() == XvpMod.KURGANETS.get()) {
-                stores(model, "round", 4, vehicle.getAmmoCount("Missile"));
+                StoreBank.ROUND_4.apply(model, vehicle);
                 // The inset door travels with its parent ramp. The rear roof hatch stays shut.
-                rotate(model, "rear_ramp", 110 * open, 0, 0);
-                rotate(model, "driver_hatch", 0, 0, 88 * open);
-                rotate(model, "commander_hatch", 0, 0, -88 * open);
+                rotate(model, "move_rear_ramp", 110 * open, 0, 0);
+                rotate(model, "move_driver_hatch", 0, 0, 88 * open);
+                rotate(model, "move_commander_hatch", 0, 0, -88 * open);
             } else if (vehicle.getType() == XvpMod.BORSUK.get()) {
                 Minecraft client = Minecraft.getInstance();
-                show(model, "pane_ramp", client.player == null || client.player.getVehicle() != vehicle
+                show(model, "move_pane_ramp", client.player == null || client.player.getVehicle() != vehicle
                         || !client.options.getCameraType().isFirstPerson());
-                stores(model, "round", 2, vehicle.getAmmoCount("Missile"));
-                rotate(model, "ramp", 123 * open, 0, 0);
-                rotate(model, "driver_lid", 95 * open, 0, 0);
+                StoreBank.ROUND_2.apply(model, vehicle);
+                rotate(model, "move_ramp", 123 * open, 0, 0);
+                rotate(model, "move_driver_lid", 95 * open, 0, 0);
             }
             if (vehicle instanceof Kf51) {
                 slide(model, "move_feed_main", 6.4f * vehicle.fire.kick(XvpVehicle.MAIN_FIRE));
             } else if (vehicle instanceof F35B) {
-                rotate(model, "feed_main", 0, 0, vehicle.cannonSpin(partialTick));
+                rotate(model, "move_feed_main", 0, 0, vehicle.cannonSpin(partialTick));
             } else if (!(vehicle instanceof Comanche)) {
                 slide(model, "move_feed_main", 1.85f * vehicle.fire.kick(XvpVehicle.MAIN_FIRE));
             }
@@ -534,7 +533,7 @@ public final class Client {
             float age = tank.fire.age(XvpVehicle.MAIN_FIRE);
             if (age < 21) motion.play(model, "main_fire", age / 21);
             motion.play(model, "rws_burst", .291667f + .145833f * tank.fire.kick(XvpVehicle.STATION_FIRE));
-            show(model, "round0", tank.getAmmoCount("Missile") > 0 && !tank.isWreck());
+            show(model, "move_round0", tank.getAmmoCount("Missile") > 0 && !tank.isWreck());
             if (tank.isWreck()) return;
             var observer = tank.getNthEntity(2);
             if (observer != null) {
@@ -543,25 +542,25 @@ public final class Client {
                         .transformDirection(view.x, view.y, view.z, new org.joml.Vector3d());
                 float heading = (float) Math.atan2(local.x, local.z) * Mth.RAD_TO_DEG;
                 float elevation = (float) Math.atan2(local.y, Math.hypot(local.x, local.z)) * Mth.RAD_TO_DEG;
-                rotate(model, "optic_yaw", 0, heading, 0);
-                rotate(model, "optic_pitch", Mth.clamp(elevation, -30, 60), 0, 0);
+                rotate(model, "move_optic_yaw", 0, heading, 0);
+                rotate(model, "move_optic_pitch", Mth.clamp(elevation, -30, 60), 0, 0);
             }
         }
 
         private static void animateTruck(Ly1 truck, VehicleModelInstance model, float partial, float open) {
             VehicleMotion.LASER.play(model, "ly_1.access", open);
             boolean outside = exterior(truck);
-            show(model, "pane_cab", outside);
-            show(model, "pane_door_L", outside);
-            show(model, "pane_door_R", outside);
+            show(model, "move_pane_cab", outside);
+            show(model, "move_pane_door_L", outside);
+            show(model, "move_pane_door_R", outside);
             float turn = Mth.clamp(Mth.lerp(partial, truck.getRudderRotO(), truck.getRudderRot()) / .35f, -1, 1);
             float left = turn * (turn > 0 ? 21 : 17);
             float right = turn * (turn > 0 ? 17 : 21);
-            rotate(model, "steer_1L", 0, left, 0);
-            rotate(model, "steer_1R", 0, right, 0);
-            rotate(model, "steer_2L", 0, left * .76f, 0);
-            rotate(model, "steer_2R", 0, right * .76f, 0);
-            rotate(model, "steering_wheel", 0, 0, -80 * turn);
+            rotate(model, "move_steer_1L", 0, left, 0);
+            rotate(model, "move_steer_1R", 0, right, 0);
+            rotate(model, "move_steer_2L", 0, left * .76f, 0);
+            rotate(model, "move_steer_2R", 0, right * .76f, 0);
+            rotate(model, "move_steering_wheel", 0, 0, -80 * turn);
         }
 
         private static void animateLightning(F35B jet, VehicleModelInstance model, float partial, float open) {
@@ -572,30 +571,30 @@ public final class Client {
             motion.play(model, "canopy_open", open);
             motion.play(model, "probe_out", open);
             motion.play(model, "bays_open", jet.bayProgress(partial));
-            show(model, "pane_canopy", false);
-            rotate(model, "lift_rotor", 0, jet.fanAngle(partial), 0);
+            show(model, "move_pane_canopy", false);
+            rotate(model, "move_lift_rotor", 0, jet.fanAngle(partial), 0);
             float wheels = jet.wheelTravel(partial) * Mth.RAD_TO_DEG;
-            rotate(model, "nose_wheel", wheels / 4.576f, 0, 0);
-            rotate(model, "wheel_L", wheels / 6.14f, 0, 0);
-            rotate(model, "wheel_R", wheels / 6.14f, 0, 0);
+            rotate(model, "move_nose_wheel", wheels / 4.576f, 0, 0);
+            rotate(model, "move_wheel_L", wheels / 6.14f, 0, 0);
+            rotate(model, "move_wheel_R", wheels / 6.14f, 0, 0);
             float left = Mth.lerp(partial, jet.getFlap1LRotO(), jet.getFlap1LRot());
             float right = Mth.lerp(partial, jet.getFlap1RRotO(), jet.getFlap1RRot());
             float pitch = flight * (left + right) * -.8f;
             float roll = flight * (right - left) / 30f;
             float rudder = flight * Mth.lerp(partial, jet.getFlap3RotO(), jet.getFlap3Rot()) * .32f;
             float brake = flight * Mth.clamp(jet.getPlaneBreak() / 15f, 0, 1);
-            rotate(model, "flaperon_R", 21 * roll + 29 * brake, 0, 0);
-            rotate(model, "flaperon_L", -21 * roll + 29 * brake, 0, 0);
-            rotate(model, "leading_flap_L", -19 * brake, 0, 0);
-            rotate(model, "leading_flap_R", -19 * brake, 0, 0);
-            rotate(model, "stabilator_R", pitch - 11 * roll, 0, 0);
-            rotate(model, "stabilator_L", pitch + 11 * roll, 0, 0);
-            rotate(model, "rudder_R", 0, rudder, 0);
-            rotate(model, "rudder_L", 0, rudder, 0);
-            stores(model, "air", 2, jet.getAmmoCount("AirMissile"));
-            stores(model, "radar", 2, jet.getAmmoCount("RadarMissile"));
-            stores(model, "bomb", 4, jet.getAmmoCount("Bomb"));
-            stores(model, "sdb", 4, jet.getAmmoCount("SDB2"));
+            rotate(model, "move_flaperon_R", 21 * roll + 29 * brake, 0, 0);
+            rotate(model, "move_flaperon_L", -21 * roll + 29 * brake, 0, 0);
+            rotate(model, "move_leading_flap_L", -19 * brake, 0, 0);
+            rotate(model, "move_leading_flap_R", -19 * brake, 0, 0);
+            rotate(model, "move_stabilator_R", pitch - 11 * roll, 0, 0);
+            rotate(model, "move_stabilator_L", pitch + 11 * roll, 0, 0);
+            rotate(model, "move_rudder_R", 0, rudder, 0);
+            rotate(model, "move_rudder_L", 0, rudder, 0);
+            StoreBank.AIR.apply(model, jet);
+            StoreBank.RADAR.apply(model, jet);
+            StoreBank.JDAM.apply(model, jet);
+            StoreBank.SDB2.apply(model, jet);
         }
 
         @Override
@@ -622,40 +621,41 @@ public final class Client {
             float tracking = Mth.clamp((travel - .875f) * 8, 0, 1);
             float heading = Mth.wrapDegrees(Mth.lerp(partial, vehicle.getGunYRotO(), vehicle.getGunYRot())) * tracking;
             float elevation = -Mth.lerp(partial, vehicle.getGunXRotO(), vehicle.getGunXRot()) * tracking;
-            for (String name : List.of("idws_yaw", "idws_sensor")) {
-                var assembly = model.getBone("move_" + name);
+            for (String name : IDWS_PARTS) {
+                var assembly = model.getBone(name);
                 if (assembly == null) continue;
                 assembly.visible = drop > 0;
                 assembly.y += (1 - drop) * 10;
-                rotate(model, name, 0, heading, 0);
+                assembly.rotation.rotateY(heading * Mth.DEG_TO_RAD);
             }
-            for (String side : List.of("L", "R")) {
-                var hatch = model.getBone("move_idws_hatch_" + side);
-                if (hatch != null) hatch.x += (side.equals("L") ? 1 : -1) * 7 * doors;
+            for (var wing : TiltrotorAnimation.WINGS) {
+                var hatch = model.getBone(wing.hatch);
+                if (hatch != null) hatch.x -= wing.sign * 7 * doors;
             }
-            rotate(model, "idws_pitch", elevation, 0, 0);
-            rotate(model, "idws_eye", elevation, 0, 0);
-            rotate(model, "idws_spin", 0, 0, vehicle.stationSpin(partial));
+            rotate(model, "move_idws_pitch", elevation, 0, 0);
+            rotate(model, "move_idws_eye", elevation, 0, 0);
+            rotate(model, "move_idws_spin", 0, 0, vehicle.stationSpin(partial));
             Minecraft client = Minecraft.getInstance();
             boolean exterior = client.player == null || client.player.getVehicle() != vehicle
                     || !client.options.getCameraType().isFirstPerson();
-            show(model, "windshield", exterior);
-            show(model, "entry_glass", exterior);
+            show(model, "move_windshield", exterior);
+            show(model, "move_entry_glass", exterior);
             float tilt = vehicle.blend(partial);
             TiltrotorAnimation.tracks(model, false, tilt, open);
             float rotor = Mth.lerp(partial, vehicle.getPropellerRotO(), vehicle.getPropellerRot());
             float pitch = Mth.lerp(partial, vehicle.getFlap2LRotO(), vehicle.getFlap2LRot());
             float yaw = Mth.lerp(partial, vehicle.getFlap3RotO(), vehicle.getFlap3Rot());
-            rotate(model, "elevator", tilt * pitch, 0, 0);
-            for (String side : List.of("L", "R")) {
-                int sign = side.equals("R") ? 1 : -1;
-                rotate(model, "nacelle_" + side, -86.7f * tilt, 0, 0);
-                if (spinRotors(vehicle)) rotate(model, "rotor_" + side, 0, -sign * rotor * 0.32f * Mth.RAD_TO_DEG, 0);
+            rotate(model, "move_elevator", tilt * pitch, 0, 0);
+            boolean spinning = spinRotors(vehicle);
+            for (var wing : TiltrotorAnimation.WINGS) {
+                int sign = wing.sign;
+                rotate(model, wing.nacelle, -86.7f * tilt, 0, 0);
+                if (spinning) rotate(model, wing.rotor, 0, -sign * rotor * 0.32f * Mth.RAD_TO_DEG, 0);
                 float flap = sign > 0 ? Mth.lerp(partial, vehicle.getFlap1RRotO(), vehicle.getFlap1RRot())
                         : Mth.lerp(partial, vehicle.getFlap1LRotO(), vehicle.getFlap1LRot());
-                rotate(model, "flaperon_in_" + side, Mth.lerp(tilt, 45, flap * 0.6f), 0, 0);
-                rotate(model, "flaperon_out_" + side, Mth.lerp(tilt, 40, flap), 0, 0);
-                rotate(model, "rudder_" + side, 0, yaw * tilt * 0.25f, 0);
+                rotate(model, wing.inner, Mth.lerp(tilt, 45, flap * 0.6f), 0, 0);
+                rotate(model, wing.outer, Mth.lerp(tilt, 40, flap), 0, 0);
+                rotate(model, wing.rudder, 0, yaw * tilt * 0.25f, 0);
             }
         }
 
@@ -664,22 +664,22 @@ public final class Client {
             ComancheAnimation.apply(vehicle, model, partialTick, open);
             float rotor = Mth.lerp(partialTick, vehicle.getPropellerRotO(), vehicle.getPropellerRot());
             if (!vehicle.isWreck() && spinRotors(vehicle)) {
-                rotate(model, "main_rotor", 0, -rotor * Mth.RAD_TO_DEG, 0);
-                rotate(model, "fenestron", 4 * rotor * Mth.RAD_TO_DEG, 0, 0);
+                rotate(model, "move_main_rotor", 0, -rotor * Mth.RAD_TO_DEG, 0);
+                rotate(model, "move_fenestron", 4 * rotor * Mth.RAD_TO_DEG, 0, 0);
             }
             if (vehicle.hasStubWings()) {
-                stores(model, "rocket", 38, vehicle.getAmmoCount("Rocket"));
-                stores(model, "air", 2, vehicle.getAmmoCount("AirMissile"));
+                StoreBank.ROCKET_38.apply(model, vehicle);
+                StoreBank.AIR.apply(model, vehicle);
             }
-            stores(model, "at", 6, vehicle.getAmmoCount("DriverMissile"));
+            StoreBank.AT_6.apply(model, vehicle);
             Minecraft client = Minecraft.getInstance();
             boolean outside = client.player == null || client.player.getVehicle() != vehicle
                     || !client.options.getCameraType().isFirstPerson();
-            show(model, "pane_03_clear_canopy", outside);
-            show(model, "pane_canopy_front_L", outside);
-            show(model, "pane_canopy_rear_L", outside);
-            show(model, "hud_pilot", outside);
-            show(model, "hud_observer", outside);
+            show(model, "move_pane_03_clear_canopy", outside);
+            show(model, "move_pane_canopy_front_L", outside);
+            show(model, "move_pane_canopy_rear_L", outside);
+            show(model, "move_hud_pilot", outside);
+            show(model, "move_hud_observer", outside);
         }
 
         private static void animateHelicopter(XvpVehicle vehicle, VehicleModelInstance model,
@@ -696,8 +696,8 @@ public final class Client {
                 }
             }
             // Both crew seats share the DriverMissile magazine.
-            stores(model, "round", 8, vehicle.getAmmoCount("DriverMissile"));
-            stores(model, "rocket", 40, vehicle.getAmmoCount("Rocket"));
+            StoreBank.ROUND_8.apply(model, vehicle);
+            StoreBank.ROCKET_40.apply(model, vehicle);
 
             Minecraft client = Minecraft.getInstance();
             boolean inside = client.player != null && client.player.getVehicle() == vehicle
@@ -705,12 +705,12 @@ public final class Client {
             for (String pane : PANES) {
                 show(model, pane, !inside);
             }
-            rotate(model, "door_upper_port", 0, 0, 103 * open);
-            rotate(model, "door_lower_port", 0, 0, -125 * open);
-            rotate(model, "door_upper_starboard", 0, 0, -103 * open);
-            rotate(model, "door_lower_starboard", 0, 0, 125 * open);
-            rotate(model, "nose_hatch", 0, 0, -66 * open);
-            rotate(model, "pilot_hatch", 0, 65 * open, 0);
+            rotate(model, "move_door_upper_port", 0, 0, 103 * open);
+            rotate(model, "move_door_lower_port", 0, 0, -125 * open);
+            rotate(model, "move_door_upper_starboard", 0, 0, -103 * open);
+            rotate(model, "move_door_lower_starboard", 0, 0, 125 * open);
+            rotate(model, "move_nose_hatch", 0, 0, -66 * open);
+            rotate(model, "move_pilot_hatch", 0, 65 * open, 0);
         }
     }
 
@@ -754,9 +754,22 @@ public final class Client {
         };
         private final double[][] path;
         private final double[] offsets;
+        private final HullMaterial material;
+
+        @Override
+        public void render(VehicleEntity vehicle, float yaw, float partial, PoseStack stack,
+                           MultiBufferSource buffer, int light) {
+            super.render(vehicle, yaw, partial, stack,
+                    material == null ? buffer : material.forVehicle(vehicle, buffer), light);
+        }
 
         Tracks(EntityRendererProvider.Context context, double[][] path) {
+            this(context, path, null);
+        }
+
+        Tracks(EntityRendererProvider.Context context, double[][] path, HullMaterial material) {
             super(context);
+            this.material = material;
             this.path = path;
             offsets = new double[path.length];
             // Arc length keeps links equally spaced through bends and long straight runs.

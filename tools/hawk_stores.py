@@ -210,6 +210,10 @@ def configure(vehicle, weapons, bones):
     gunner["CameraPos"]["ZoomPosition"] = [0, round(sensor["pivot"][1] / 16, 5),
                                           round((4.3 - sensor["pivot"][2]) / 16, 5)]
     for key in ("DriverMissile", "AirMissile"):
+        # Keep the shared weapon definition's heat field last on re-export.
+        heat = weapons[key].pop("HeatPerShoot", None)
         weapons[key]["UseNacelleCamera"] = False
+        if heat is not None:
+            weapons[key]["HeatPerShoot"] = heat
     for sign in (-1, 1):
         vehicle["OBB"].append(dict(Position=[sign * 2.12, 1.27, 5], Size=[.96, .38, .62]))

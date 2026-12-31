@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 package tech.xvp;
 
 import com.atsuishio.superbwarfare.client.model.entity.VehicleModelInstance;
@@ -11,6 +12,33 @@ import net.minecraft.util.Mth;
 
 /** Samples exported door and landing gear tracks independently of the flight controls. */
 final class TiltrotorAnimation {
+    static final Wing[] WINGS = {new Wing("L", -1), new Wing("R", 1)};
+
+    /** Each aircraft family has its own case-sensitive bone names. Right is positive on the Osprey. */
+    static final class Wing {
+        final int sign;
+        final String hatch, nacelle, rotor, inner, outer, rudder;
+        final String tilt, propeller, flap, aileron, tail;
+        final String[] panes;
+
+        Wing(String side, int sign) {
+            this.sign = sign;
+            hatch = "move_idws_hatch_" + side;
+            nacelle = "move_nacelle_" + side;
+            rotor = "move_rotor_" + side;
+            inner = "move_flaperon_in_" + side;
+            outer = "move_flaperon_out_" + side;
+            rudder = "move_rudder_" + side;
+            tilt = "move_Tilt_" + side;
+            propeller = "move_Rotor_" + side;
+            flap = "move_Flap_" + side;
+            aileron = "move_Aileron_" + side;
+            tail = "move_Ruddervator_" + side;
+            panes = new String[]{"move_Windshield_" + side, "move_Skylight_" + side,
+                    "move_Pilot_glass_" + side, "move_Door_glass_" + side + "1"};
+        }
+    }
+
     private record Track(String bone, boolean gear, boolean rotate, float[][] frames) {}
     private static final Track[] VALOR = load("mv_75a");
     private static final Track[] OSPREY = load("v_22");
@@ -32,6 +60,8 @@ final class TiltrotorAnimation {
     static void tracks(VehicleModelInstance model, boolean valor, float gear, float open) {
         float orientation = valor ? -1 : 1;
         for (Track track : valor ? VALOR : OSPREY) {
+            var bone = VehicleMotion.visualPart(model, track.bone());
+            if (bone == null) continue;
             float time = track.gear() ? gear : open;
             float[][] frames = track.frames();
             int end = 1;
@@ -42,10 +72,8 @@ final class TiltrotorAnimation {
             float vertical = Mth.lerp(weight, start[2], finish[2]);
             float depth = orientation * Mth.lerp(weight, start[3], finish[3]);
             if (track.rotate()) {
-                rotate(model, track.bone(), lateral, vertical, depth);
+                bone.rotation.rotateZYX(depth * Mth.DEG_TO_RAD, vertical * Mth.DEG_TO_RAD, lateral * Mth.DEG_TO_RAD);
             } else {
-                var bone = model.getBone(track.bone());
-                if (bone == null) continue;
                 bone.x += lateral;
                 bone.y += vertical;
                 bone.z += depth;
@@ -65,17 +93,16 @@ final class TiltrotorAnimation {
         float pitch = Mth.lerp(partial, vehicle.getFlap2LRotO(), vehicle.getFlap2LRot());
         float yaw = Mth.lerp(partial, vehicle.getFlap3RotO(), vehicle.getFlap3Rot()) / 5;
         rotate(model, "move_cluster", 0, 0, vehicle.cannonSpin(partial));
-        for (int sign : new int[]{1, -1}) {
-            String side = sign > 0 ? "L" : "R";
-            rotate(model, "move_Tilt_" + side, -90 * tilt, 0, 0);
-            rotate(model, "move_Rotor_" + side, 0, -sign * spin * 0.32f * Mth.RAD_TO_DEG, 0);
-            rotate(model, "move_Flap_" + side, 37 * (1 - tilt) + tilt * (left + right) / 2, 0, 0);
-            rotate(model, "move_Aileron_" + side, tilt * sign * (left - right) / 2, 0, 0);
+        for (Wing wing : WINGS) {
+            int sign = -wing.sign;
+            rotate(model, wing.tilt, -90 * tilt, 0, 0);
+            rotate(model, wing.propeller, 0, -sign * spin * 0.32f * Mth.RAD_TO_DEG, 0);
+            rotate(model, wing.flap, 37 * (1 - tilt) + tilt * (left + right) / 2, 0, 0);
+            rotate(model, wing.aileron, tilt * sign * (left - right) / 2, 0, 0);
             float tail = tilt * (pitch + sign * yaw);
-            rotate(model, "move_Ruddervator_" + side, 0.54f * tail, -sign * 0.7f * tail, -sign * 0.49f * tail);
-            for (String glass : new String[]{"Windshield_" + side, "Skylight_" + side,
-                    "Pilot_glass_" + side, "Door_glass_" + side + "1"}) {
-                var pane = model.getBone("move_" + glass);
+            rotate(model, wing.tail, 0.54f * tail, -sign * 0.7f * tail, -sign * 0.49f * tail);
+            for (String glass : wing.panes) {
+                var pane = model.getBone(glass);
                 if (pane != null) pane.visible = exterior;
             }
         }

@@ -617,4 +617,3 @@ def generate_lods(assets,name,doc):
         out.write_bytes(json.dumps(lod,separators=(',',':')).encode())
         spec['Models'].append(dict(Model='xvp:'+path,Texture=main['Texture'],LODDistance=distance))
     cfg.write_bytes((json.dumps(spec,indent=2)+chr(10)).encode())
-

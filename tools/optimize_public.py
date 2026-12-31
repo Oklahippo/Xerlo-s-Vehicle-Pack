@@ -14,7 +14,7 @@ def opaque(alpha, face):
         return False
     return alpha.crop((math.floor(x), math.floor(y), math.ceil(r), math.ceil(b))).getextrema()[0]==255
 
-def cull(bone,alpha):
+def cull(bone,alpha,vehicle=None):
     boxes=[]
     if bone.get('mirror') or bone.get('inflate'):
         return 0
@@ -40,6 +40,13 @@ def cull(bone,alpha):
                     removed.add(SIDES[i][0])
                 if b[i][0]<=high<b[i][1]:
                     removed.add(SIDES[i][1])
+        # Preserve the hand-fitted rear edges at the MV-22 left wheel well.
+        # The raw export rounds the contacts more closely than Blockbench.
+        if vehicle == 'v_22' and bone['name'] == 'main_well_L':
+            if c['origin'] == [20.468085, 16.055319, -2.553191]:
+                removed.difference_update(('north', 'south'))
+            elif c['size'] == [13.617021, .425531, .723404]:
+                removed.discard('west')
         if len(removed)<6:
             for key in removed:
                 del c['uv'][key]
@@ -92,7 +99,7 @@ def run(root):
         from copy import deepcopy
         original=deepcopy(doc) if name=='zbd_100' else None
         for b in geo['bones']:
-            cull(b,alpha)
+            cull(b,alpha,name)
         if original:
             from zbd_surface import optimize
             optimize(assets,doc,original)

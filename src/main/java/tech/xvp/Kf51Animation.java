@@ -23,7 +23,7 @@ final class Kf51Animation {
 
     static void apply(Kf51 vehicle, VehicleModelInstance model, float partial, float open) {
         for (Track track : TRACKS) {
-            var bone = model.getBone(track.bone());
+            var bone = VehicleMotion.visualPart(model, track.bone());
             if (bone == null) continue;
             float progress = switch (track.action()) {
                 case "reload" -> vehicle.reloadProgress(partial);

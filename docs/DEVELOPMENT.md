@@ -154,7 +154,7 @@ python tools/prepare_forge.py "/path/to/superbwarfare-0.8.9.2-mc1.20.1-65d985a64
 ```sh
 python tools/check_assets.py
 ./gradlew clean build
-python tools/check_assets.py build/libs/XVP-0.7.1-mc1.20.1-Forge-sbw0.8.9.2.jar
+python tools/check_assets.py build/libs/XVP-0.7.2-mc1.20.1-Forge-sbw0.8.9.2.jar
 ./gradlew runClient
 ```
 
@@ -297,6 +297,32 @@ Edit tools/vehicle_lods.py to change the model-specific part selections or stati
 - Run tools/check_assets.py on sources and again with the built JAR path. Inspect the archive for test classes, dependency JARs and private data. Profiling uses fixed-camera single, eight identical and eight mixed vehicles. Do not infer a general speedup from a single sampling window.
 
 Validation for dev.5 used an isolated Forge 1.20.1 client with SBW 0.8.9.2. Captured all eight stationary vehicles at five forced levels. Unforced ZBD-100 camera samples selected LOD1 to LOD4 at 16.21, 24.14, 32.11 and 64.05 blocks. Both platform builds passed source and JAR checks. NeoForge in-game behavior, moving vehicles and open-door transitions remain untested.
+
+### 0.7.2 • 导出、渲染和回归
+
+- 三款命令生成的载具（含暂时隐藏的 M1E3）共用 `XvpVehicle.commandOnly`。中键取物返回空，潜行撬棍回收返回 FAIL，普通鱼鹰保留 SBW 的回收行为。改动注册表时一并检查创造栏、配方、取物和回收。
+- `HullMaterial` 只替换四种履带车原装贴图的方块渲染。资源重载时检查资源栈、原文件和透明度。出现半透明、资源包覆盖、材质元数据、非原装涂装、热成像或残骸时保留 SBW 的对应材质。网格、炮火、玻璃和其他载具不使用此替换。此处没有全局渲染 Mixin。
+- `StoreBank` 用烘焙模型作为弱键，只为有几何体的挂点保存发射序号和骨骼索引。每帧重新读当前实体的余弹。不要缓存实体或 `BoneState`，不要将稀疏的原挂点编号重新排列。空动作子树可跳过关键帧插值，带外部定位点的模型保留插值。现有远景旋翼策略和 0、16、24、32、64 格切换距离不变。
+- 运输鱼鹰重导保留八处舱内修整和左轮舱的七个面。ZBD100 不再把旧 LOD 当作贴图占用输入。MV-75A 不再继承机腹武器站字段。见 [美术源文件](../art/README.md)。
+- SBW 0.8.9.2 的高度检查从 `getOnPos()` 下一格开始。SDB2 先检查当前位置脚下的碰撞形状，再沿用原来的高度范围。两端均复现并修复单层悬空桥面漏锁。移除 M1E3 配方，保留实体、座位和存档 ID。
+
+#### 双版本检查
+
+使用 Python 3.11 或更新版本。在两棵工作树各自准备好本地 `libs`，让 `JAVA17_HOME` 和 `JAVA21_HOME` 指向对应 JDK。示例中命令从 Forge 工作树执行，NeoForge 工作树位于相邻的 `xvp` 目录。手动改动共享类时检查 `compare_code` 的平台差异清单。
+
+```sh
+python tools/check_pair.py . ../xvp --sources-only --strict
+python tools/check_pair.py . ../xvp --build --offline --strict
+python tools/check_pair.py . ../xvp --jars ../dist --strict
+```
+
+第二条依次执行每端源码检查、Gradle wrapper 和指定成品检查。可选 `--clean` 会先清理两端的构建目录。第三条用于复核已复制的包。版本来自 `gradle.properties`，同时写入模组元数据与 `XVP.md`。单端仍可直接运行 `python tools/check_assets.py`，或传入保留完整版本名的 JAR。
+
+#### 实机回归
+
+用当前分支的 JDK 运行 `python tools/run_regression.py --offline`。脚本只在新建的独立工程中装入 `tools/qa/RegressionClient.java`，自动开新世界并退出。可用 `--output` 指定工作树之外尚不存在的目录保留日志，可用 `--mod` 加载本地兼容性测试模组。运行需要图形桌面。测试类不进入正常构建。
+
+Forge 和 NeoForge 均以 SBW 0.8.9.2 实测，NeoForge 同时加载 DragonRise:Reforge 1.5.1-release。覆盖 14 款载具受损生命值的 NBT 往返、两端取物、四款载具撬棍交互、两款鱼鹰六个座位的离座位置、F-35B 武器选位和投弹指定、地面与空中筛选、70 个距离档的模型选择，以及三种机型不同实体交替换弹时的挂载可见性。四种车体检查了原装材质、其他涂装请求、热成像和残骸回退。测试资源包替换 M1E3 贴图后恢复 SBW 渲染，卸载后重新启用裁切。使用集成服务端和测试世界，未验证多人专服或高延迟同步。
 
 ### 0.7.2-dev.15 • F-35B 机头锁定
 
