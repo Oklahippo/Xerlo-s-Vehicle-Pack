@@ -62,11 +62,45 @@ public final class XvpMod {
                     .sized(3.46f, 2.1f).setTrackingRange(512).setUpdateInterval(1)
                     .fireImmune().build(ID + ":zbd_100"));
 
+    static final DeferredHolder<EntityType<?>, EntityType<VehicleEntity>> F35B =
+            TYPES.register("f_35b", () -> EntityType.Builder
+                    .<VehicleEntity>of(F35B::new, MobCategory.MISC)
+                    .sized(3.6f, 3.55f).setTrackingRange(512).setUpdateInterval(1)
+                    .fireImmune().build(ID + ":f_35b"));
+
+    static final DeferredHolder<EntityType<?>, EntityType<VehicleEntity>> LY1 =
+            TYPES.register("ly_1", () -> EntityType.Builder
+                    .<VehicleEntity>of(Ly1::new, MobCategory.MISC)
+                    .sized(3.87f, 3.35f).setTrackingRange(512).setUpdateInterval(1)
+                    .fireImmune().build(ID + ":ly_1"));
+
+    static final DeferredHolder<EntityType<?>, EntityType<VehicleEntity>> M1E3 =
+            TYPES.register("m1e3", () -> EntityType.Builder
+                    .<VehicleEntity>of(M1E3::new, MobCategory.MISC)
+                    .sized(3.67f, 2.5f).setTrackingRange(512).setUpdateInterval(1)
+                    .fireImmune().build(ID + ":m1e3"));
+
+    static final DeferredHolder<EntityType<?>, EntityType<VehicleEntity>> OBJECT_787 =
+            TYPES.register("object_787", () -> EntityType.Builder
+                    .<VehicleEntity>of(Object787::new, MobCategory.MISC)
+                    .sized(3.65f, 2.45f).setTrackingRange(512).setUpdateInterval(1)
+                    .fireImmune().build(ID + ":object_787"));
+
     static final DeferredHolder<EntityType<?>, EntityType<VehicleEntity>> KF51 =
             TYPES.register("kf51", () -> EntityType.Builder
                     .<VehicleEntity>of(Kf51::new, MobCategory.MISC)
                     .sized(3.7f, 2.5f).setTrackingRange(512).setUpdateInterval(1)
                     .fireImmune().build(ID + ":kf51"));
+
+    static final DeferredHolder<EntityType<?>, EntityType<GuidedBomb>> JDAM = bomb("jdam", .38f);
+    static final DeferredHolder<EntityType<?>, EntityType<GuidedBomb>> SDB2 = bomb("sdb2", .27f);
+
+    private static DeferredHolder<EntityType<?>, EntityType<GuidedBomb>> bomb(String name, float size) {
+        return TYPES.register(name, () -> EntityType.Builder
+                .<GuidedBomb>of(GuidedBomb::new, MobCategory.MISC)
+                .sized(size, size).setTrackingRange(512).setUpdateInterval(1)
+                .fireImmune().build(ID + ":" + name));
+    }
 
     static final DeferredHolder<EntityType<?>, EntityType<LoiteringMunition>> LOITERING =
             TYPES.register("loitering_munition", () -> EntityType.Builder
@@ -109,6 +143,10 @@ public final class XvpMod {
             containers.add(RAH_66);
             containers.add(ZBD_100);
             containers.add(KF51);
+            containers.add(OBJECT_787);
+            containers.add(M1E3);
+            containers.add(F35B);
+            containers.add(LY1);
             containers.add(V22);
             containers.add(HAWK);
         });

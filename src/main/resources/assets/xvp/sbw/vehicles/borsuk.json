@@ -3,6 +3,26 @@
     {
       "Model": "xvp:models/bedrock/vehicle/borsuk.geo.json",
       "Texture": "xvp:textures/bedrock/vehicle/borsuk.png"
+    },
+    {
+      "Model": "xvp:models/bedrock/vehicle_lod/borsuk.lod1.geo.json",
+      "Texture": "xvp:textures/bedrock/vehicle/borsuk.png",
+      "LODDistance": 16
+    },
+    {
+      "Model": "xvp:models/bedrock/vehicle_lod/borsuk.lod2.geo.json",
+      "Texture": "xvp:textures/bedrock/vehicle/borsuk.png",
+      "LODDistance": 24
+    },
+    {
+      "Model": "xvp:models/bedrock/vehicle_lod/borsuk.lod3.geo.json",
+      "Texture": "xvp:textures/bedrock/vehicle/borsuk.png",
+      "LODDistance": 32
+    },
+    {
+      "Model": "xvp:models/bedrock/vehicle_lod/borsuk.lod4.geo.json",
+      "Texture": "xvp:textures/bedrock/vehicle/borsuk.png",
+      "LODDistance": 64
     }
   ]
 }

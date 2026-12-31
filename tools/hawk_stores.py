@@ -5,7 +5,6 @@ import json
 import numpy as np
 from PIL import Image
 
-from bake_vehicle_light import transform
 from shade_vehicle_surfaces import free_strip
 
 
@@ -79,6 +78,7 @@ def reshape(source):
 
 
 def equip(bones, image, baseline, assets):
+    from bake_vehicle_light import transform
     donor = json.loads((baseline / "models/bedrock/vehicle/rah_66.geo.json").read_bytes())
     parts = {bone["name"]: bone for bone in donor["minecraft:geometry"][0]["bones"]}
     skin = Image.open(baseline / "textures/bedrock/vehicle/rah_66.png").convert("RGBA")

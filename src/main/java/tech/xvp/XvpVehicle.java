@@ -2,23 +2,20 @@
 package tech.xvp;
 
 import java.util.UUID;
+import com.atsuishio.superbwarfare.data.gun.ShootParameters;
 import com.atsuishio.superbwarfare.data.vehicle.subdata.EngineType;
 import com.atsuishio.superbwarfare.data.vehicle.subdata.VehicleType;
 import com.atsuishio.superbwarfare.tools.SeekTool;
 import com.atsuishio.superbwarfare.entity.vehicle.TurretWreckEntity;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
-import com.atsuishio.superbwarfare.block.entity.ChargingStationBlockEntity;
-import com.atsuishio.superbwarfare.block.entity.CreativeChargingStationBlockEntity;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3d;
 
@@ -32,14 +29,38 @@ public class XvpVehicle extends VehicleEntity {
     boolean wireBusy() { return entityData.get(WIRE_BUSY); }
     void setWireBusy(boolean busy) { entityData.set(WIRE_BUSY, busy); }
 
-    private static final int DOOR_TICKS = 30;
-    private static final int SCAN_INTERVAL = 5;
-    private static final int MISSES_TO_CLOSE = 2;
-    private static final double MAX_PARKED_SPEED_SQUARED = 0.0025;
+    private final ServiceDoors doors = new ServiceDoors(this, SERVICING);
+    static final byte MAIN_FIRE = 101, COAX_FIRE = 102, STATION_FIRE = 103, RIGHT_FIRE = 104;
+    private final int[] lastFire = {-100, -100, -100, -100};
+    final FireMotion fire = new FireMotion();
+    private float spin, spinRate;
 
-    private float doorTicks;
-    private float previousDoorTicks;
-    private int missedScans;
+    public final void onRoundFired(ShootParameters shot) {
+        if (!(level() instanceof ServerLevel server)) return;
+        byte event;
+        if (shot.data == getGunData("Cannon")) {
+            event = this instanceof Object787 twin && twin.lastLeft() ? RIGHT_FIRE : MAIN_FIRE;
+        } else if (shot.data == getGunData("MachineGun")) event = COAX_FIRE;
+        else if (shot.data == getGunData("PassengerMachineGun")) event = STATION_FIRE;
+        else return;
+        if (lastFire[event - MAIN_FIRE] == tickCount) return;
+        lastFire[event - MAIN_FIRE] = tickCount;
+        server.broadcastEntityEvent(this, event);
+    }
+
+    @Override
+    public void handleEntityEvent(byte event) {
+        if (event >= MAIN_FIRE && event <= RIGHT_FIRE) {
+            fire.trigger(event, tickCount, lastFire[event - MAIN_FIRE]);
+            lastFire[event - MAIN_FIRE] = tickCount;
+        } else {
+            super.handleEntityEvent(event);
+        }
+    }
+
+    float cannonSpin(float partial) {
+        return spin + partial * spinRate;
+    }
 
     public XvpVehicle(EntityType<?> type, Level level) {
         super(type, level);
@@ -56,64 +77,18 @@ public class XvpVehicle extends VehicleEntity {
     public void tick() {
         super.tick();
         if (!level().isClientSide) guidance.tick(this);
-        if (!level().isClientSide) {
-            updateServicing();
+        else if (this instanceof Comanche || this instanceof ArmedTiltrotor) {
+            spin = (spin + spinRate) % 360;
+            spinRate = tickCount - lastFire[0] <= 3 ? Math.min(72, spinRate + 24) : Math.max(0, spinRate - 6);
         }
-        // Sync only the target. Reversing mid-animation continues from the current angle.
-        previousDoorTicks = doorTicks;
-        int direction = entityData.get(SERVICING) ? 1 : -1;
-        doorTicks = Mth.clamp(doorTicks + direction, 0, DOOR_TICKS);
+        doors.tick();
     }
 
-    /** Returns the eased door travel from closed (0) to fully open (1). */
     float doorProgress(float partialTick) {
-        float t = Mth.lerp(partialTick, previousDoorTicks, doorTicks) / DOOR_TICKS;
-        return t * t * (3 - 2 * t);
+        return doors.doorProgress(partialTick);
     }
 
     boolean holdDoors() {
-        return false;
-    }
-
-    private void updateServicing() {
-        if (isWreck() || getDeltaMovement().lengthSqr() > MAX_PARKED_SPEED_SQUARED) {
-            entityData.set(SERVICING, false);
-            return;
-        }
-        // Stagger vehicles across ticks and tolerate one missed scan at a station boundary.
-        if ((tickCount + getId()) % SCAN_INTERVAL != 0) {
-            return;
-        }
-        if (inStationRange() || holdDoors()) {
-            missedScans = 0;
-            entityData.set(SERVICING, true);
-        } else if (missedScans < MISSES_TO_CLOSE && ++missedScans == MISSES_TO_CLOSE) {
-            entityData.set(SERVICING, false);
-        }
-    }
-
-    /** Match SBW station bounds even at full charge, without forcing chunks to load. */
-    private boolean inStationRange() {
-        int normal = ChargingStationBlockEntity.CHARGE_RADIUS;
-        int creative = CreativeChargingStationBlockEntity.CHARGE_RADIUS;
-        AABB vehicle = getBoundingBox();
-        AABB bounds = vehicle.inflate(Math.max(normal, creative) + 1);
-        for (int x = Mth.floor(bounds.minX) >> 4; x <= (Mth.floor(bounds.maxX) >> 4); x++) {
-            for (int z = Mth.floor(bounds.minZ) >> 4; z <= (Mth.floor(bounds.maxZ) >> 4); z++) {
-                var chunk = level().getChunkSource().getChunkNow(x, z);
-                if (chunk == null) {
-                    continue;
-                }
-                for (var block : chunk.getBlockEntities().values()) {
-                    int radius = block instanceof CreativeChargingStationBlockEntity ? creative
-                            : block instanceof ChargingStationBlockEntity ? normal : -1;
-                    if (radius >= 0 && !block.isRemoved()
-                            && new AABB(block.getBlockPos()).inflate(radius).intersects(vehicle)) {
-                        return true;
-                    }
-                }
-            }
-        }
         return false;
     }
 
@@ -154,7 +129,8 @@ public class XvpVehicle extends VehicleEntity {
     final Guidance guidance = new Guidance();
 
     boolean assistedTarget(Entity target) {
-        return guidedTarget(target) && !(target instanceof net.minecraft.world.entity.projectile.Projectile)
+        return guidedTarget(target) && !(target instanceof net.minecraft.world.entity.Mob)
+                && !(target instanceof net.minecraft.world.entity.projectile.Projectile)
                 && distanceToSqr(target.getBoundingBox().getCenter()) <= 264 * 264;
     }
 
@@ -201,7 +177,7 @@ public class XvpVehicle extends VehicleEntity {
         // Seat 1 uses the cockpit at normal zoom and a barrel-relative sight when aiming.
         if (getType() == XvpMod.MI_35M.get() && getSeatIndex(passenger) == 1) {
             Vector3d sight = getBarrelTransform(partialTick)
-                    .transformPosition(0, 0.09, 1.41, new Vector3d());
+                    .transformPosition(0, 0.29, 0.82, new Vector3d());
             return new Vec3(sight.x, sight.y, sight.z);
         }
         return super.getZoomPos(passenger, partialTick);

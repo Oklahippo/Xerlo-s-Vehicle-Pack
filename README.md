@@ -17,9 +17,9 @@ Install the versions above and SBW’s dependencies, including GeckoLib and Kotl
 
 ## 载具 / Vehicles
 
-每辆车都有内饰。停在充电站范围内时，舱门自动打开。
+下表列出的正式版载具都有内饰。停在充电站范围内时，舱门自动打开。
 
-All vehicles have interiors. Doors open automatically when parked near a charging station.
+The released vehicles listed below have interiors. Doors open automatically when parked near a charging station.
 
 | 载具 / Vehicle | 座位 / Seats | 武器与操作 / Weapons and controls |
 | --- | ---: | --- |
@@ -74,6 +74,17 @@ In seats 2–5, right-click for the rooftop view. Select a weapon and hold **X**
 /summon xvp:rah_66 ~ ~1 ~
 /summon xvp:kf51 ~ ~1 ~
 ~~~
+
+## 开发版 / Development build
+
+以下载具在 0.7.2-dev.10 中可用。 / These vehicles are available in 0.7.2-dev.10.
+
+| 载具 / Vehicle | 操作 / Controls | 召唤 / Summon |
+| --- | --- | --- |
+| M1E3 艾布拉姆斯 / Abrams | 1 号位驾驶，操作 120 毫米主炮和同轴机枪。2 号位操作 40 毫米 Mk 19 和单发标枪，按住 X 锁定地面目标。3 号位只负责观察。2、3 号位默认在舱内，按住右键分别使用武器站瞄具和周视镜。<br>Seat 1 drives and operates the 120 mm gun and coaxial MG. Seat 2 controls the 40 mm Mk 19 and a single Javelin. Hold X to lock a ground target. Seat 3 observes. From the cabin, hold right-click for the weapon sight in seat 2 or the panoramic sight in seat 3. | `/summon xvp:m1e3` |
+| F-35B 闪电 II / Lightning II | 单座，左 Ctrl 切换垂直飞行和平飞。野兽挂载包括航炮吊舱、两枚 AIM-9X、两枚 AIM-120 和六枚 Mk 82。内舱自动开门。<br>One pilot. Use the afterburner key (Left Ctrl) to switch flight modes. Beast Mode carries a gun pod, two AIM-9Xs, two AIM-120s and six Mk 82s. The bays open automatically. | `/summon xvp:f_35b` |
+| LY-1 激光防空车 / Laser air defense vehicle | 四座。仅驾驶员操作激光。按住右键切换到车顶镜头，用切换弹种键选择光棱坦克的单发或连续模式。<br>Four seats. Only the driver controls the laser. Hold right-click for the roof sight. Use the ammo switch key to select the Prism Tank’s single-shot or continuous beam. | `/summon xvp:ly_1` |
+| 787 工程 / Object 787 | 三座。驾驶员操作交替开火的双机炮和火箭弹，车长操作机枪。<br>Three seats. The driver controls the alternating twin cannons and rockets. The commander operates the machine gun. | `/summon xvp:object_787` |
 
 ## 计划 / Plans
 

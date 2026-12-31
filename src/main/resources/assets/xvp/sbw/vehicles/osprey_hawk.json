@@ -1,1 +1,28 @@
-{"Models":[{"Model":"xvp:models/bedrock/vehicle/osprey_hawk.geo.json","Texture":"xvp:textures/bedrock/vehicle/osprey_hawk.png"}]}
+{
+  "Models": [
+    {
+      "Model": "xvp:models/bedrock/vehicle/osprey_hawk.geo.json",
+      "Texture": "xvp:textures/bedrock/vehicle/osprey_hawk.png"
+    },
+    {
+      "Model": "xvp:models/bedrock/vehicle_lod/osprey_hawk.lod1.geo.json",
+      "Texture": "xvp:textures/bedrock/vehicle/osprey_hawk.png",
+      "LODDistance": 16
+    },
+    {
+      "Model": "xvp:models/bedrock/vehicle_lod/osprey_hawk.lod2.geo.json",
+      "Texture": "xvp:textures/bedrock/vehicle/osprey_hawk.png",
+      "LODDistance": 24
+    },
+    {
+      "Model": "xvp:models/bedrock/vehicle_lod/osprey_hawk.lod3.geo.json",
+      "Texture": "xvp:textures/bedrock/vehicle/osprey_hawk.png",
+      "LODDistance": 32
+    },
+    {
+      "Model": "xvp:models/bedrock/vehicle_lod/osprey_hawk.lod4.geo.json",
+      "Texture": "xvp:textures/bedrock/vehicle/osprey_hawk.png",
+      "LODDistance": 64
+    }
+  ]
+}

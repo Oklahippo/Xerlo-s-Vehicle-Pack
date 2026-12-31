@@ -53,7 +53,7 @@ public class Osprey extends XvpVehicle {
     private DefaultVehicleData targetingProfile;
     private boolean renderingTargets;
     private int currentTravel;
-    final OspreyCabin cabin = this instanceof Mv75 ? null : new OspreyCabin(this);
+    final OspreyCabin cabin = this instanceof Mv75 || this instanceof F35B ? null : new OspreyCabin(this);
     private static final EntityDataAccessor<Boolean> PARKED =
             SynchedEntityData.defineId(Osprey.class, EntityDataSerializers.BOOLEAN);
 
@@ -345,7 +345,7 @@ public class Osprey extends XvpVehicle {
             engine.addProperty("PitchSpeed", 1);
             engine.addProperty("YawSpeed", 1);
             engine.addProperty("RollSpeed", 1);
-            engine.addProperty("SpeedRate", 0.8);
+            engine.addProperty("SpeedRate", this instanceof F35B ? 1.0 : 0.8);
             engine.addProperty("HasGear", false);
             engine.addProperty("LiftSpeed", 1.2);
             engine.addProperty("EngineSoundVolume", 0.8);

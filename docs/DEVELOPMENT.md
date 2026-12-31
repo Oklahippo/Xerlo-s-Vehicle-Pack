@@ -103,3 +103,87 @@ JDK 21、NeoForge 21.1.228、SBW 0.8.9.2：离线干净构建、源资源和 JAR
 ## English quick start
 
 Use the platform branch in [CONTRIBUTING](../CONTRIBUTING.md). Check [the changelog](../CHANGELOG.md) before comparing snapshots. Prepare the local JARs described above, run the checks above, then use a disposable world. Registration lives in XvpMod, server state in XvpVehicle, and rendering in Client. Keep vehicle names consistent across both SBW definitions, recipes, translations and geometry. Dynamic model parts need the `move_` prefix. Check magazine indices against launch positions, both camera modes and station transitions. Record the exact runtime, tests performed and remaining gaps with each release.
+
+## 0.7.2-dev.11 · Airframe and vehicle corrections
+
+- Run `tools/build_f35_ly.py` for both vehicles and all four reduced LODs. The F-35B shoulder uses shared boundary vertices and blended normals. Keep the angled door hinges, nose strut and belly pod aligned with the exported animations and cannon origin. The original Blockbench files remain unchanged.
+- LY-1 uses the SBW PrismTankEntity firing path for both modes. LaserBoundsMixin centers the target search at the emitter. Only the driver can fire. The zoom camera follows the upper lens and Ly1HudMixin suppresses the TV frame only on LY-1. Use SBW truck durability and the reduced laser-unit recipe.
+- The two rear stations fit behind the new cabin partitions. The access steps are fixed. ServiceDoors drives the charging animation. The M1E3 observer sight stays still when empty. Regenerate the Object 787 fender infill with `tools/build_object787.py`.
+- Integrated client checks on Forge and NeoForge covered LY-1 seat restrictions, damage, energy, zoom, door motion, M1E3 idle optics, both Object 787 fenders and F-35B gear and bay transitions. The final NeoForge pod firing check consumed one round and left aircraft health at 340. Close-up comparison photos used a fixed aircraft pose. Dedicated multiplayer has not been tested.
+
+## 0.7.2-dev.10 · M1E3 V4 crew compartment
+
+The V4 source supersedes the provisional cabin in dev.9. Run `python tools/build_m1e3.py` to export all three stations under `crew_cell/crew_interior`. The driver uses the centre seat. The gunner and observer occupy `seat_l` and `seat_r`. Their normal cameras follow the hull and line up with the gunner display and commander map. Keep the independent weapon station and panoramic zoom transforms in `M1E3.getZoomPos`. The screens use the original static artwork.
+
+Both isolated clients with SBW 0.8.9.2 passed the camera, charging hatch, firing, ground lock, reload, steering and distance tests. The NeoForge run acquired the target while zoomed. The Forge run acquired it from the normal cabin view. No dedicated multiplayer test was run.
+
+## 0.7.2-dev.9 · M1E3 MetLife
+
+Run `python tools/build_m1e3.py` after editing the V3 source in `art/m1e3/`. It exports the original texture, geometry, animation curves and track path. The near model has 40 links and 9 rotating wheels on each side. LODs at 16, 24, 32 and 64 blocks use hollow static belts and retain the wheel silhouettes without the track and wheel bones.
+
+- The three crew positions stay relative to the hull. This version omits the temporary `seat_*` groups. Seat 1 uses the main sight. Seats 2 and 3 use roof cameras until the finished interior arrives. When importing the next model, export the cabin, check the crew positions against the new cushions, and restore the normal in-cabin views for seats 2 and 3. Keep their aiming cameras on the weapon station and the panoramic sight.
+- Seat 1 drives and selects the 120 mm gun or coaxial MG. Seat 2 controls the Mk 19 and the single Javelin. Both use `WeaponStationBarrel` for fire direction. The Javelin also seeks along that axis and requires a valid ground lock. Only the front cover (`move_round0`) follows the loaded round. The tube and its recessed mouth stay on the mount. Seat 3 has no weapons.
+- The main gun and Mk 19 have separate recoil timers. The panoramic head follows the observer and scans when unoccupied. Parking in range of a charger opens the sliding hatches. The service lift is visual and applies only to an empty, grounded vehicle.
+
+Tested in isolated Forge 1.20.1 and NeoForge 1.21.1 clients with SBW 0.8.9.2 and integrated servers. Checks covered recipe lookup, seating and camera positions, driving and turning, charging and closing the hatches, near and distant models, ammunition use, recoil timers and reload. With a simulated driver both the cannon and Mk 19 spawned projectiles in one server update at different headings. Both clients acquired a ground vehicle through the SBW seek key. An aircraft lock was rejected and the observer could not fire. The missile count went from 1 to 0 and back to 1. The tests simulated aiming input and forced each LOD for close inspection. Dedicated multiplayer was not tested. The harness is outside the distributable.
+
+The final distance test used the production renderer with no LOD override. Both clients selected the near model, then 16, 24, 32 and 64, and returned to the near model. The Forge test used a 5-chunk view distance and the NeoForge test used 8. At a 3-chunk view distance the NeoForge integrated server stopped sending the vehicle before the camera reached 64 blocks. Check entity tracking and view distance before diagnosing an absent far model.
+
+## 0.7.2-dev.8 · F-35B and LY-1
+
+Run `python tools/build_f35_ly.py` with NumPy and Pillow after editing either source in `art/f_35b` or `art/ly_1`. It writes 1024 × 1024 textures, geometry, normalized pose tracks and four distance models at 16, 24, 32 and 64 blocks. Keep the names, pivots and parents of animated bones across all levels. The exporter adds the F-35B weapons and racks to the original airframe. `WindowLayer` draws the canopy and side windows in a separate translucent mesh pass. First-person passengers look through the window openings.
+
+- `xvp:f_35b` uses the existing mode switch and SBW engine profiles. The pilot uses the afterburner key to transition above six blocks of clearance. The engine start and flight mode control the fan, nozzles and gear. Charging opens the canopy and extends the probe. Keep the two AIM-9Xs on `move_air0..1`, the two AIM-120s on `move_radar0..1` and the six Mk 82s on `move_bomb0..5`. SBW releases index `ammo - 1`. The first four bombs use wing stations. With four remaining, the bays begin opening for the last two. The internal missiles and bombs require 28 ticks of door travel. Bind the weapon name when queuing a shot so a slot change cannot fire a different weapon.
+- `xvp:ly_1` has four seats. Only the driver has a weapon and turret control. The sight follows the barrel. The laser uses SBW ray damage and 5,000 FE per shot. `LaserBoundsMixin` centers SBW's entity search on the emitter to account for the cab offset. `LaserImpactMixin` sets the visible beam length on entity and block hits. Both changes are scoped to the LY-1. Keep the `laser` pivot consistent with `ShootPos`. The two rear passengers face their consoles.
+
+Both platforms were tested with SBW 0.8.9.2 in isolated single-player clients with integrated servers. Checks covered recipe lookup, inventory reload, cab views, charging doors, LOD changes, steering, cold start, vertical takeoff, switching to fixed-wing flight and back, the gun and both missile launches, the closed-bay interlock, all six bomb origins, and driver-only laser fire. A raised target intercepted the beam at 8.85 blocks. After the target was removed the beam reached the wall at 26.30 blocks. Forge also acquired a second F-35B through the SBW seek key. Dedicated-server multiplayer and prolonged play have not been tested. The test harness is separate from the mod.
+
+## 0.7.2-dev.7 · Object 787
+
+Supersedes the paired-shot setup below. One round per shot at 600 RPM total. Object787.fireAlternating synchronizes the last successful side for recoil and keeps the centerline convergence. Seat 2 uses WeaponStation, MachineGunStand and move_hatch_R; the zoom eye follows the barrel. Seat 1/2/3 player scales are 0.58/0.80/0.64 without resizing the hull.
+
+Forge 1.20.1 isolated test: two shots spawned at X=+1.274 then −1.274; ammo 8 → 7 → 6. Inspected front third-person screenshots of each seat and normal commander first-person view. Hatch progress reached 1 with the commander and returned to 0 after switching seats. Both builds passed source and JAR checks. Zoom alignment and NeoForge gameplay not tested.
+
+## 0.7.2-dev.6 · Object 787
+
+Rebuild from `art/object_787/Object_787_v4.bbmodel` with `tools/build_object787.py`. Keep 40 track links per side, paired move_recoil_L/R, move_rocket0..11 and the three charging hatches. Seat 1 drives and controls the twin cannon and rockets; seat 2 controls the roof gun; seat 3 observes.
+
+Keep Cannon ProjectileAmount at 1 and AmmoCostPerShoot at 2. TwinCannonMixin splits only the Object 787 Cannon shot into two SBW projectiles. Object787.firePair samples the barrel centerline once per volley (6–256 blocks); preserve SBW spread and gravity. Recheck the GunItem.shoot hook when upgrading SBW.
+
+Forge 1.20.1 / SBW 0.8.9.2 isolated client: two server-triggered volleys against a wall at Z=32 spawned two shells each at X=±1.274 with inward velocities. Inventory went 8 → 6 → 4. Charging reached hatch progress 1.0. Both platform builds passed source and JAR checks. NeoForge gameplay, player inputs, rockets and roof gun remain untested.
+
+## 0.7.2-dev.5
+Run python tools/optimize_public.py after export with Pillow, NumPy and Shapely 2. Grouped exports regenerate only LOD1 through LOD4. All fourteen vehicles switch at 16, 24, 32 and 64 camera blocks, targeting 75%, 50%, 25% and 12.5% of full triangle equivalents. Hidden vehicles use all five levels without recipes or creative entries. Keep ZBD-100's zbd.1 atlas.
+
+Edit tools/vehicle_lods.py to change the model-specific part selections or station profiles. Cube indices refer to the grouped LOD0 export. Recheck them whenever the exporter changes. Keep glass and visible cabin seating. The first two tiltrotor levels preserve the complete flight deck. Running gear is fixed on root from LOD1. Keep hollow track outlines and individual wheels through LOD4. Rotor spin stops from LOD3. Keep turret and nacelle orientation. Test all levels from a fixed viewpoint and cross each boundary with an unforced camera.
+
+### 0.7.2-dev.12 • model maintenance and validation
+
+- Keep each distance model artist-directed. Author the cross-sections, part lists, wheels and visible weapon mounts per vehicle. Do not substitute volume ranking, automatic decimation or bounding boxes. Distances and triangle ranges are validation criteria, not deletion rules.
+- After the individual vehicle exporters, run tools/optimize_public.py for grouped models. For an individual export finish with tools/vehicle_style.py then tools/fire_rig.py. The style pass uses #163859 for optics and draws four instrument layouts; split shared UVs before repainting. Check glazing from both sides. Recheck firing groups against the original unbound geometry whenever indices change.
+- Successful SBW shots use server particles and entity events 101–103 for the main, coaxial and station channels. Multiple pellets share one effect per channel per tick. Keep the 787 alternating muzzle offset. Do not trigger firing on key press or dry fire. LY-1 keeps Prism Tank effects.
+- Isolated NeoForge 1.21.1 + SBW 0.8.9.2 + DragonRise:Reforge 1.5.1-release: verified world entry, LY-1 cabin, active laser and HUD, F-35B bomb camera, 14 × 5 model selections at four camera angles, unforced threshold selection, and 22 gun channel events. For the Comanche allow 48 ticks for deployment; test IDWS airborne. Forge 1.20.1 smoke test covers F-35B, not the full compatibility matrix.
+- Run tools/check_assets.py on sources and again with the built JAR path. Inspect the archive for test classes, dependency JARs and private data. Profiling uses fixed-camera single, eight identical and eight mixed vehicles. Do not infer a general speedup from a single sampling window.
+
+Validation for dev.5 used an isolated Forge 1.20.1 client with SBW 0.8.9.2. Captured all eight stationary vehicles at five forced levels. Unforced ZBD-100 camera samples selected LOD1 to LOD4 at 16.21, 24.14, 32.11 and 64.05 blocks. Both platform builds passed source and JAR checks. NeoForge in-game behavior, moving vehicles and open-door transitions remain untested.
+
+### 0.7.2-dev.15 • F-35B 机头锁定
+
+- 选中 JDAM 或 SDB2 时，按住 SBW 锁定键即可标记。不开镜从驾驶视点沿机头方向取点，开镜用落点镜头。已有标记在切换视角时保持，投弹仍用开火键。HUD 直接使用 SBW 的 frame_target 和 frame_lock。
+- 两端隔离客户端以 57° 俯角不开镜测试 JDAM 锁地面和 SDB2 锁 M1E3，再开镜测试 SDB2 锁地面。三次投放均记录到服务端确认的对应目标，截图核对原版 LOCK 框。未测试多人延迟。
+
+### 0.7.2-dev.14 • F-35B 低空投弹与开镜驾驶
+
+- JDAM 和 SDB2 使用 SBW 的 Bomb 预测落点视角。开镜时鼠标保留 SBW 的驾驶输入与缩放灵敏度，独立转镜关闭。X 标记的目标与实时预测落点分开显示，投下后不依赖持续按键。
+- 锁定后只在下落时修正。预计落点偏近时允许有限滑翔，最后一刻按跨过目标高度的比例估算。无标记投放沿用自由落体。
+- 隔离客户端以水平初速 1.45 格/刻、离参考平面 12、24、40 格测试两种弹体。每种高度分别测无锁定、近点、两个远点。NeoForge 对照中，12 格高、目标前方 49 格时，dev.13 落在 34.73 格，dev.14 落在 48.95 格，自由落体均为 29.73 格。数据来自弹体逐刻运行并插值过面位置，不代表复杂地形或移动目标命中率。
+- 驾驶验证固定机体，注入鼠标采样差，检查开镜期间服务端收到两个弹种的非零驾驶输入，并检查独立转镜偏航不会带偏落点视角。未评估多人延迟和手飞手感。
+
+### 0.7.2-dev.13 • 投弹、瞄具与开火表现
+
+- F-35B 保留旧的 `Bomb` 武器键，内侧 2 枚、外侧 2 枚 JDAM 使用 SBW 中型航空炸弹。新增 `SDB2`，左右双联挂架各装 2 枚，使用小型航空炸弹。挂点按余弹倒序消耗。JDAM 先投外挂，内置挂点等弹舱打开后才能投放。旧存档中第 5、6 枚中型炸弹退回机内库存，满仓时用 `XvpBombReserve` 保留待退数量。NeoForge 修改装填状态时还需更新 SBW 的 NBT 状态版本。
+- 选择炸弹并右键瞄准，按住 SBW 锁定键指定目标。JDAM 仅接收方块坐标。SDB2 还可跟踪地面载具。服务端确认后显示 GPS 或 TRK。丢锁后松开再按，未锁定可以普通投弹。发射时每枚炸弹各自保存目标。丢失实体后保留最后坐标，切换武器、松键和重新锁定均不影响离机的炸弹。
+- 全屏瞄具保留俯仰和滚转姿态线。SBW 仍计算自由落点。与 DragonRise:Reforge 1.5.1-release 共存时使用它提供的落点圈，避免重复。米-35M 炮手镜相对炮管上移 0.29 格，后移 0.56 格，射击起点保持原位。9M133、9M120 和地狱火筛除 Mob，玩家和载具继续使用原判定。
+- 使用 SBW 自带的 `muzzle_flare.geo.json` 和 `flare.png`。开火成功后发送实体事件 101 至 104，分别驱动主炮、同轴、武器站和 787 右炮。客户端按通道间隔与渲染帧内时间处理后坐，787 同帧到达的左右事件分开显示。第一人称隐藏本车火光，LY-1 沿用光棱坦克效果。
+- `tools/f35_airframe.py` 定义吊舱鳍片的手工截面，`tools/build_f35_ly.py` 布置挂架和载荷。修改后逐档核对 `tools/fire_rig.py` 的炮口面索引、武器挂点和舱门运动范围。对源资源和成品 JAR 分别运行 `tools/check_assets.py`。
+- 实机范围为 Forge 1.20.1 与 NeoForge 1.21.1 的独立测试客户端及内置服务端，均配 SBW 0.8.9.2，NeoForge 同时加载 DragonRise:Reforge 1.5.1-release。脚本驱动检查了两种炸弹各四枚的消耗、舱门阻挡、无锁投放、坐标锁定、地面载具跟踪、目标消失、投弹俯仰与滚转、米-35M 炮手视角、13 款载具的 23 个开火通道和锁定筛选。用构造的旧版弹仓数据验证 5 枚、6 枚和满仓迁移，另检查投射物与载具数据的 NBT 读写。未用玩家真实存档，未覆盖多人专服及高延迟联机。

@@ -3,6 +3,26 @@
     {
       "Model": "xvp:models/bedrock/vehicle/kurganets_25.geo.json",
       "Texture": "xvp:textures/bedrock/vehicle/kurganets_25.png"
+    },
+    {
+      "Model": "xvp:models/bedrock/vehicle_lod/kurganets_25.lod1.geo.json",
+      "Texture": "xvp:textures/bedrock/vehicle/kurganets_25.png",
+      "LODDistance": 16
+    },
+    {
+      "Model": "xvp:models/bedrock/vehicle_lod/kurganets_25.lod2.geo.json",
+      "Texture": "xvp:textures/bedrock/vehicle/kurganets_25.png",
+      "LODDistance": 24
+    },
+    {
+      "Model": "xvp:models/bedrock/vehicle_lod/kurganets_25.lod3.geo.json",
+      "Texture": "xvp:textures/bedrock/vehicle/kurganets_25.png",
+      "LODDistance": 32
+    },
+    {
+      "Model": "xvp:models/bedrock/vehicle_lod/kurganets_25.lod4.geo.json",
+      "Texture": "xvp:textures/bedrock/vehicle/kurganets_25.png",
+      "LODDistance": 64
     }
   ]
 }
