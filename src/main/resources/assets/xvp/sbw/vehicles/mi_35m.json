@@ -3,6 +3,26 @@
     {
       "Model": "xvp:models/bedrock/vehicle/mi_35m.geo.json",
       "Texture": "xvp:textures/bedrock/vehicle/mi_35m.png"
+    },
+    {
+      "Model": "xvp:models/bedrock/vehicle_lod/mi_35m.lod1.geo.json",
+      "Texture": "xvp:textures/bedrock/vehicle/mi_35m.png",
+      "LODDistance": 16
+    },
+    {
+      "Model": "xvp:models/bedrock/vehicle_lod/mi_35m.lod2.geo.json",
+      "Texture": "xvp:textures/bedrock/vehicle/mi_35m.png",
+      "LODDistance": 24
+    },
+    {
+      "Model": "xvp:models/bedrock/vehicle_lod/mi_35m.lod3.geo.json",
+      "Texture": "xvp:textures/bedrock/vehicle/mi_35m.png",
+      "LODDistance": 32
+    },
+    {
+      "Model": "xvp:models/bedrock/vehicle_lod/mi_35m.lod4.geo.json",
+      "Texture": "xvp:textures/bedrock/vehicle/mi_35m.png",
+      "LODDistance": 64
     }
   ]
 }

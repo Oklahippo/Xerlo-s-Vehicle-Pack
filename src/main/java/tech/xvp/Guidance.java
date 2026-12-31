@@ -51,6 +51,10 @@ public final class Guidance {
 
     private void update(XvpVehicle vehicle, ServerPlayer player, Aim aim) {
         int seat = vehicle.getSeatIndex(player);
+        if (vehicle instanceof F35B jet) {
+            jet.designate(player, aim);
+            return;
+        }
         var previous = locks.remove(player.getUUID());
         if (aim.target() < 0 || seat < 0 || !vehicle.assisted(vehicle.getGunName(seat))) return;
         var level = player.serverLevel();

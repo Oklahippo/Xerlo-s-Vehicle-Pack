@@ -2,6 +2,11 @@
 
 | 载具 / Vehicle | Blockbench 工程 / Project |
 | --- | --- |
+| M1E3 MetLife V4 | [M1E3_MetLife_v4_LOD0.bbmodel](m1e3/M1E3_MetLife_v4_LOD0.bbmodel) |
+| M1E3 MetLife V3 | [M1E3_MetLife_v3_LOD0.bbmodel](m1e3/M1E3_MetLife_v3_LOD0.bbmodel) |
+| F-35B V5 | [F-35B.bbmodel](f_35b/F-35B.bbmodel) |
+| LY-1 V7 | [LY-1_v7.bbmodel](ly_1/LY-1_v7.bbmodel) |
+| 787 工程 / Object 787 V4 | [Object_787_v4.bbmodel](object_787/Object_787_v4.bbmodel) |
 | MV-22 Detail | [MV-22_Detail.bbmodel](v_22/MV-22_Detail.bbmodel) |
 | Osprey Hawk | [Osprey_Hawk.bbmodel](v_22/Osprey_Hawk.bbmodel) |
 | MV-75A v06 | [MV75A_v06.bbmodel](mv_75a/MV75A_v06.bbmodel) |
@@ -14,9 +19,17 @@
 
 ## 当前游戏模型 / Current in-game models
 
-实际发布的几何以 [运行时模型目录](../src/main/resources/assets/xvp/models/bedrock/vehicle) 为准。贴图位于 [运行时贴图目录](../src/main/resources/assets/xvp/textures/bedrock/vehicle)。上表为可编辑工程；旧版本见 Git 历史。除 ZBD100使用专用生成脚本外，重新导出时须单独保留运行时的比例、镜像、活动骨骼与挂载调整。
+M1E3 使用 [build_m1e3.py](../tools/build_m1e3.py) 从 V4 工程生成三人乘员舱、外部模型、四档远景、履带路径和动画。V3 留作历史参考。
 
-The linked runtime geometry and textures are the source of truth for each build. Use Git history for earlier artwork. Use the ZBD100 converter for that vehicle. For the other projects, preserve in-game scaling, mirroring, rigging and store changes when exporting.
+Run [build_m1e3.py](../tools/build_m1e3.py) to export the V4 M1E3 with its three crew stations, four distance models, track path and animations. V3 is archived for reference.
+
+F-35B 的斜铰链、进气口和机炮吊舱由 [f35_airframe.py](../tools/f35_airframe.py) 生成。LY-1 的双操作位、设备柜、单面车窗和固定踏步由 [ly1_cabin.py](../tools/ly1_cabin.py) 处理。两者都通过 `build_f35_ly.py` 调用，原始工程保留不变。
+
+The shared exporter calls [f35_airframe.py](../tools/f35_airframe.py) for the F-35B hinges, inlets and gun pod. It calls [ly1_cabin.py](../tools/ly1_cabin.py) for the LY-1 operator stations, equipment racks, single-sided windows and recessed step. The source models stay unchanged.
+
+游戏使用[运行时模型](../src/main/resources/assets/xvp/models/bedrock/vehicle)和[贴图](../src/main/resources/assets/xvp/textures/bedrock/vehicle)。上表列出可编辑的工程。重新导出时请保留游戏内的比例、镜像、活动骨骼和挂载调整。F-35B 和 LY-1 使用 [build_f35_ly.py](../tools/build_f35_ly.py) 生成模型、贴图、动画和四档远景模型，野兽挂载也由该脚本生成。787 工程使用 [build_object787.py](../tools/build_object787.py)。
+
+The table links to editable projects. Preserve the in-game scale, orientation, rigging and stores when exporting. Run [build_f35_ly.py](../tools/build_f35_ly.py) for F-35B and LY-1 geometry, textures, animations and four distance models. This script also generates the Beast Mode stores. Use [build_object787.py](../tools/build_object787.py) for Object 787. Earlier art is available in Git history.
 
 ## 0.6.2-preview
 

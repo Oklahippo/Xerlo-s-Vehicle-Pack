@@ -64,7 +64,7 @@ final class TiltrotorAnimation {
         float right = Mth.lerp(partial, vehicle.getFlap1RRotO(), vehicle.getFlap1RRot());
         float pitch = Mth.lerp(partial, vehicle.getFlap2LRotO(), vehicle.getFlap2LRot());
         float yaw = Mth.lerp(partial, vehicle.getFlap3RotO(), vehicle.getFlap3Rot()) / 5;
-        rotate(model, "move_cluster", 0, 0, vehicle.barrelAngle(partial));
+        rotate(model, "move_cluster", 0, 0, vehicle.cannonSpin(partial));
         for (int sign : new int[]{1, -1}) {
             String side = sign > 0 ? "L" : "R";
             rotate(model, "move_Tilt_" + side, -90 * tilt, 0, 0);

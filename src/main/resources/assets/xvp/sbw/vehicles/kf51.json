@@ -1,1 +1,28 @@
-{"Models":[{"Model":"xvp:models/bedrock/vehicle/kf51.geo.json","Texture":"xvp:textures/bedrock/vehicle/kf51.png"}]}
+{
+  "Models": [
+    {
+      "Model": "xvp:models/bedrock/vehicle/kf51.geo.json",
+      "Texture": "xvp:textures/bedrock/vehicle/kf51.png"
+    },
+    {
+      "Model": "xvp:models/bedrock/vehicle_lod/kf51.lod1.geo.json",
+      "Texture": "xvp:textures/bedrock/vehicle/kf51.png",
+      "LODDistance": 16
+    },
+    {
+      "Model": "xvp:models/bedrock/vehicle_lod/kf51.lod2.geo.json",
+      "Texture": "xvp:textures/bedrock/vehicle/kf51.png",
+      "LODDistance": 24
+    },
+    {
+      "Model": "xvp:models/bedrock/vehicle_lod/kf51.lod3.geo.json",
+      "Texture": "xvp:textures/bedrock/vehicle/kf51.png",
+      "LODDistance": 32
+    },
+    {
+      "Model": "xvp:models/bedrock/vehicle_lod/kf51.lod4.geo.json",
+      "Texture": "xvp:textures/bedrock/vehicle/kf51.png",
+      "LODDistance": 64
+    }
+  ]
+}

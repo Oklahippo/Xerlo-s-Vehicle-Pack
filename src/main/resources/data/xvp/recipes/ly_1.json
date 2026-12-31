@@ -1,0 +1,14 @@
+{
+  "type": "superbwarfare:vehicle_assembling",
+  "category": "land",
+  "inputs": [
+    "7 #forge:storage_blocks/steel",
+    "10 superbwarfare:laser_unit",
+    "superbwarfare:large_battery_pack",
+    "8 superbwarfare:wheel",
+    "superbwarfare:large_motor"
+  ],
+  "result": {
+    "entity": "xvp:ly_1"
+  }
+}

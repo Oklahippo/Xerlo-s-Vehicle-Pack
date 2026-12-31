@@ -34,8 +34,8 @@ final class ZbdAnimation {
             float[][] frames = track.frames();
             float time = switch (track.action()) {
                 case "crew_open", "ramp_open" -> open * frames[frames.length - 1][0];
-                case "recoil" -> 11 - vehicle.getShootAnimationTimer("Cannon") + partial;
-                case "coax" -> Math.min(4, 4 - vehicle.getShootAnimationTimer("MachineGun") + partial);
+                case "recoil" -> 2 * vehicle.fire.kick(XvpVehicle.MAIN_FIRE);
+                case "coax" -> vehicle.fire.kick(XvpVehicle.COAX_FIRE);
                 default -> vehicle.travel(track.action(), name, partial);
             };
             int i = 1;
@@ -50,7 +50,11 @@ final class ZbdAnimation {
             } else {
                 bone.x += x;
                 bone.y += y;
-                bone.z += z;
+                bone.z += switch (track.action()) {
+                    case "recoil" -> z * 1.35f;
+                    case "coax" -> z * 1.8f;
+                    default -> z;
+                };
             }
         }
     }

@@ -16,4 +16,8 @@ pluginManagement {
     }
 }
 
+if (file(".gradle/xvp-offline").isFile && !gradle.startParameter.isRefreshDependencies) {
+    gradle.startParameter.isOffline = true
+}
+
 rootProject.name = "xvp"
