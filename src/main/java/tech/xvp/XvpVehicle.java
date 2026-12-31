@@ -15,6 +15,10 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3d;
@@ -64,6 +68,22 @@ public class XvpVehicle extends VehicleEntity {
 
     public XvpVehicle(EntityType<?> type, Level level) {
         super(type, level);
+    }
+
+    private boolean commandOnly() {
+        return getType() == XvpMod.COMANCHE_BEAST.get() || getType() == XvpMod.MV75.get()
+                || getType() == XvpMod.M1E3.get();
+    }
+
+    @Override
+    public ItemStack getPickResult() {
+        return commandOnly() ? ItemStack.EMPTY : super.getPickResult();
+    }
+
+    @Override
+    public InteractionResult onCrowbarInteract(ItemStack stack, Player player, InteractionHand hand) {
+        if (player.isShiftKeyDown() && commandOnly()) return InteractionResult.FAIL;
+        return super.onCrowbarInteract(stack, player, hand);
     }
 
     @Override

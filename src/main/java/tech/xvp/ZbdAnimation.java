@@ -14,23 +14,27 @@ import net.minecraft.util.Mth;
 /** Plays the authored Blockbench tracks against the vehicle's independent state clocks. */
 final class ZbdAnimation {
     private record Track(String action, boolean rotate, float[][] frames) {}
-    private static final Map<String, Track> TRACKS = load();
+    private record Channel(String part, String bone, Track track) {}
+    private static final Channel[] TRACKS = load();
 
-    private static Map<String, Track> load() {
+    private static Channel[] load() {
         try (var stream = ZbdAnimation.class.getResourceAsStream("/assets/xvp/poses/zbd_100.json");
              var reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
-            return new Gson().fromJson(reader, new TypeToken<Map<String, Track>>() {});
+            Map<String, Track> tracks = new Gson().fromJson(reader, new TypeToken<Map<String, Track>>() {});
+            return tracks.entrySet().stream()
+                    .map(e -> new Channel(e.getKey(), "move_" + e.getKey(), e.getValue()))
+                    .toArray(Channel[]::new);
         } catch (IOException ex) {
             throw new UncheckedIOException(ex);
         }
     }
 
     static void apply(Zbd100 vehicle, VehicleModelInstance model, float partial, float open) {
-        for (var entry : TRACKS.entrySet()) {
-            String name = entry.getKey();
-            var bone = model.getBone("move_" + name);
+        for (var entry : TRACKS) {
+            String name = entry.part;
+            var bone = VehicleMotion.visualPart(model, entry.bone);
             if (bone == null) continue;
-            Track track = entry.getValue();
+            Track track = entry.track;
             float[][] frames = track.frames();
             float time = switch (track.action()) {
                 case "crew_open", "ramp_open" -> open * frames[frames.length - 1][0];

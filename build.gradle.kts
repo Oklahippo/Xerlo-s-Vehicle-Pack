@@ -122,7 +122,7 @@ tasks.named<ProcessResources>("processResources") {
         "mod_description" to project.property("mod_description")
     )
     inputs.properties(props)
-    filesMatching("META-INF/neoforge.mods.toml") {
+    filesMatching(listOf("META-INF/neoforge.mods.toml", "XVP.md")) {
         expand(props)
     }
 }

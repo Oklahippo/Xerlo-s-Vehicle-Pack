@@ -131,7 +131,7 @@ def check(read):
 
     for name, (seats, missiles) in VEHICLES.items():
         recipe_path = f"data/xvp/recipe/{name}.json"
-        if name in ("comanche_beast", "mv_75a"):
+        if name in ("comanche_beast", "mv_75a", "m1e3"):
             try:
                 read(recipe_path)
             except (FileNotFoundError, KeyError):
@@ -278,6 +278,13 @@ def check(read):
             assert bones["move_idws_yaw"]["parent"] == "root"
             assert not any(seat["Weapons"] for seat in data["Seats"][3:])
             if name == "v_22":
+                for group, sizes in (("cockpit", {(1.361702, 25.106383, 1.617021), (2.127659, 1.361702, 8.096289)}),
+                                     ("cargo_shell", {(1.106383, .893617, 117.217931)})):
+                    assert not any(tuple(c["size"]) in sizes for c in bones[group]["cubes"]), group
+                well = bones["main_well_L"]["cubes"]
+                assert {"north", "south"} <= well[3]["uv"].keys(), "wheel well rear wall"
+                assert all("west" in cube["uv"] for cube in well[5:10]), "wheel well ribs"
+                assert bones["move_windshield"]["poly_mesh"]["normalized_uvs"] is False
                 assert set(data["Weapons"]) == {"PassengerMachineGun"}
                 continue
 
@@ -629,6 +636,15 @@ def check(read):
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Run without -O to enable assertions.")
+    if len(sys.argv) > 2:
+        raise SystemExit("Usage: python tools/check_assets.py [path/to/XVP.jar]")
+    from check_pair import Report, check_branch, get_version
+    report = Report()
+    artifact = Path(sys.argv[1]) if len(sys.argv) == 2 else None
+    check_branch(ROOT, "NeoForge", get_version(ROOT), None, report,
+                 sources_only=artifact is None, artifact=artifact)
+    if report.errors:
+        raise SystemExit("\n".join(report.errors))
     if len(sys.argv) == 1:
         check(lambda path: (ROOT / "src/main/resources" / path).read_bytes())
     else:

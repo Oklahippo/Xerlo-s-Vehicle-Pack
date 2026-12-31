@@ -88,3 +88,13 @@ Original XVP artwork is licensed under [CC BY-NC 4.0](../ART-LICENSE.md). For no
 使用 JDK 17 和 NumPy，在项目根目录执行 `python tools/build_comanche.py`。脚本读取 [Blockbench 工程](rah_66/RAH-66_Comanche.bbmodel)，把机身与舱盖两张 512 × 512 贴图拼成一张 1024 × 512 的运行时图集，导出骨骼、关键帧与挂点。执行 `python tools/check_assets.py` 复核。机炮的层级为 `move_gun_lift → turret → barrel`，保留原始旋转中心。
 
 Run `python tools/build_comanche.py` with NumPy and JDK 17, then `python tools/check_assets.py`. The converter packs the two textures into one atlas and exports geometry, keyframes and launch positions. Keep each missile and rocket in its original group. The moving rack stays attached to the bay door when a missile is fired.
+
+## 重导检查 / Re-export checks
+
+运输鱼鹰以 `v_22/MV-22_Detail.bbmodel` 为源，先重导运输版再重导武装版。烘焙后由 `fit_transport` 清除舱内重叠条、整理门玻璃顺序、保留手修法线方向并压紧 UV 表。左主轮舱后缘的 7 个面在 `optimize_public.py` 中保留。调整舱框尺寸后需要复核这些部件。
+
+ZBD100 的图集占用只读取当前 LOD0 和弹体。MV-75A 不继承运输鱼鹰的机腹武器站。手工 LOD 的部件分组和截面继续在 `tools/vehicle_lods.py` 维护。
+
+在工程根目录用美术导出环境运行 `python tools/check_reexport.py --sbw <SBW-0.8.9.2-1.20-source.zip>`。脚本只操作临时副本，重复生成两次，并将每次生成的基线和运行资源与工程逐文件比较。省略 `--sbw` 时 MV-75A 从已有基线重烘。
+
+Export the transport before the armed Osprey. Keep the fitted cabin, door glass order and left gear well edges when changing the source. The re-export check runs twice in a temporary project and compares both passes with the checked-in assets. Supply the Forge SBW source ZIP to rebuild the MV-75A from its Blockbench file.

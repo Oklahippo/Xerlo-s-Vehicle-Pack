@@ -137,6 +137,10 @@ for data, label, positions, directions in (
         info["SeekWeaponInfo"]["SeekDirection"] = "ClientCamera"
 
 vehicle = json.loads((vehicles / "v_22.json").read_text())
+# The transport's retractable IDWS has no counterpart on the MV-75A.
+for field in tuple(vehicle):
+    if field.startswith("PassengerWeaponStation"):
+        del vehicle[field]
 vehicle.update(TurretPos=[0, 0.458, 6.692], BarrelPos=[0, 0, 0], TurretControllerIndex=1,
                TurretTurnSpeed=[15, 15], TurretPitchRange=[-55, 10], TurretYawRange=[-110, 110],
                Weapons=dict(Cannon=cannon, NSM=nsm, RedWolf=wolf, SwarmDrone=swarm),

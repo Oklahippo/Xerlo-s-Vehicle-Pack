@@ -1,5 +1,19 @@
 # 版本记录 / Changelog
 
+## 0.7.2 · Forge 1.20.1 / NeoForge 1.21.1 · SBW 0.8.9.2
+
+新增 787 工程、LY-1 和 F-35B。F-35B 可携带四枚 JDAM 和四枚 SDB2。
+
+Added Object 787, LY-1 and the F-35B with four JDAMs and four SDB2s.
+
+- 修复隐藏载具的取物和回收限制，以及 SDB2 在单层桥面上漏掉地面载具的问题。
+- 787 工程、KF51 和库尔干人 25 的原装贴图使用裁切渲染。换装、热成像和残骸继续使用 SBW 的渲染路径。
+- 挂载显示按模型档位绑定。修复运输鱼鹰和 ZBD100 重导时的差异，新增双端成品校验和隔离回归测试。
+
+- Fixed pick-block and crowbar access to command-only vehicles. SDB2 now recognizes ground vehicles on single-block bridge decks.
+- Switched stock Object 787, KF51 and Kurganets-25 hulls to cutout rendering. Skins, thermal imaging and wrecks retain SBW rendering.
+- Bound stores per LOD, fixed MV-22 and ZBD100 re-export drift, and added paired artifact checks and isolated in-game tests.
+
 ## [0.7.1](https://github.com/Oklahippo/Xerlo-s-Vehicle-Pack/releases/tag/v0.7.1) · Forge 1.20.1 / NeoForge 1.21.1 · SBW 0.8.9.2
 
 新增 MV-22 运输鱼鹰和 Osprey Hawk 武装鱼鹰，均为 18 座。驾驶员按 SBW 加力键（默认左 Ctrl）切换悬停与平飞。停稳后可离座进入机舱，3 号位控制可收放的机腹 GAU-17。

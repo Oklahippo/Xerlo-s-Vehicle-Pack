@@ -144,7 +144,6 @@ public final class XvpMod {
             containers.add(ZBD_100);
             containers.add(KF51);
             containers.add(OBJECT_787);
-            containers.add(M1E3);
             containers.add(F35B);
             containers.add(LY1);
             containers.add(V22);
